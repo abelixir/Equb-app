@@ -15,3 +15,9 @@ build/
 *.log
 
 .DS_Store
+
+ios/
+macos/
+linux/
+windows/
+web/
