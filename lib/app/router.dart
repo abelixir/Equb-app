@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/groups/create_group_screen.dart';
+import '../features/groups/group_detail_screen.dart';
+import '../features/groups/group_list_screen.dart';
+
 const _tabs = [
   (path: '/', label: 'Home', icon: Icons.home_outlined),
   (path: '/groups', label: 'Groups', icon: Icons.groups_outlined),
-  (path: '/contributions', label: 'Contributions', icon: Icons.payments_outlined),
+  (
+    path: '/contributions',
+    label: 'Contributions',
+    icon: Icons.payments_outlined,
+  ),
   (path: '/payouts', label: 'Payouts', icon: Icons.autorenew),
   (path: '/profile', label: 'Profile', icon: Icons.person_outline),
 ];
@@ -32,14 +40,25 @@ final router = GoRouter(
             routes: [
               GoRoute(
                 path: tab.path,
-                builder: (context, state) => Scaffold(
-                  appBar: AppBar(title: Text(tab.label)),
-                  body: Center(child: Text('${tab.label} coming soon')),
-                ),
+                builder: (context, state) => tab.path == '/groups'
+                    ? const GroupListScreen()
+                    : Scaffold(
+                        appBar: AppBar(title: Text(tab.label)),
+                        body: Center(child: Text('${tab.label} coming soon')),
+                      ),
               ),
             ],
           ),
       ],
+    ),
+    GoRoute(
+      path: '/groups/new',
+      builder: (context, state) => const CreateGroupScreen(),
+    ),
+    GoRoute(
+      path: '/groups/:id',
+      builder: (context, state) =>
+          GroupDetailScreen(groupId: state.pathParameters['id']!),
     ),
   ],
 );
