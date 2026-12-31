@@ -78,18 +78,51 @@ class AuditEvents extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [EqubGroups, AuditEvents])
+class Memberships extends Table {
+  @override
+  String get tableName => 'memberships';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get userId => text().nullable()();
+  TextColumn get fullName => text()();
+  TextColumn get phone => text()();
+  TextColumn get email => text().nullable()();
+  TextColumn get joinedDate => text()();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  IntColumn get endedAt =>
+      integer().map(const UtcDateTimeConverter()).nullable()();
+  IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
+  IntColumn get updatedAt => integer().map(const UtcDateTimeConverter())();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (length(trim(full_name)) BETWEEN 3 AND 80)',
+    "CHECK (status IN ('active', 'suspended', 'removed'))",
+    "CHECK (date(joined_date) IS NOT NULL AND date(joined_date) = joined_date)",
+    'CHECK (version >= 1)',
+    "CHECK ((status = 'removed' AND ended_at IS NOT NULL) OR (status <> 'removed' AND ended_at IS NULL))",
+  ];
+}
+
+@DriftDatabase(tables: [EqubGroups, AuditEvents, Memberships])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'equb_app'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
+      await _createMembershipPhoneIndex();
       await customStatement('''
         CREATE TRIGGER audit_events_no_update
         BEFORE UPDATE ON audit_events
@@ -105,8 +138,20 @@ class AppDatabase extends _$AppDatabase {
         END
       ''');
     },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(memberships);
+        await _createMembershipPhoneIndex();
+      }
+    },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _createMembershipPhoneIndex() => customStatement('''
+    CREATE UNIQUE INDEX memberships_group_phone_active_unique
+    ON memberships (group_id, phone)
+    WHERE status <> 'removed'
+  ''');
 }

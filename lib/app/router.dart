@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../features/groups/create_group_screen.dart';
 import '../features/groups/group_detail_screen.dart';
 import '../features/groups/group_list_screen.dart';
+import '../features/members/member_form_screen.dart';
+import '../features/members/member_list_screen.dart';
 
 const _tabs = [
   (path: '/', label: 'Home', icon: Icons.home_outlined),
@@ -54,6 +56,23 @@ final router = GoRouter(
     GoRoute(
       path: '/groups/new',
       builder: (context, state) => const CreateGroupScreen(),
+    ),
+    GoRoute(
+      path: '/groups/:id/members',
+      builder: (context, state) =>
+          MemberListScreen(groupId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/groups/:id/members/new',
+      builder: (context, state) =>
+          MemberFormScreen(groupId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/groups/:id/members/:memberId/edit',
+      builder: (context, state) => MemberFormScreen(
+        groupId: state.pathParameters['id']!,
+        memberId: state.pathParameters['memberId']!,
+      ),
     ),
     GoRoute(
       path: '/groups/:id',

@@ -3,6 +3,7 @@ import 'package:equb_app/app/app.dart';
 import 'package:equb_app/app/router.dart';
 import 'package:equb_app/core/database/app_database.dart';
 import 'package:equb_app/features/groups/group_providers.dart';
+import 'package:equb_app/features/groups/group_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Group not found'), findsOneWidget);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('adds a member from the member form', (tester) async {
+    final group = await GroupRepository(database).createGroup(
+      CreateGroupInput(
+        name: 'Member Test Group',
+        contributionAmountMinor: 10000,
+        contributionFrequency: 'monthly',
+        customIntervalDays: null,
+        rotationMethod: 'manual',
+        memberLimit: 10,
+        startDate: DateTime.utc(2026, 1, 1),
+        firstDueDate: DateTime.utc(2026, 1, 1),
+      ),
+    );
+    await _pumpApp(tester, database);
+    router.go('/groups/${group.id}/members/new');
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Abebe Kebede');
+    await tester.enterText(find.byType(TextFormField).at(1), '0912345678');
+    await tester.tap(find.text('Save member'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Members'), findsOneWidget);
+    expect(find.text('Abebe Kebede'), findsOneWidget);
+    expect(find.textContaining('+251912345678'), findsOneWidget);
     await _disposeApp(tester);
   });
 }
