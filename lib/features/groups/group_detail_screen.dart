@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/money.dart';
+import '../contributions/contribution_providers.dart';
 import '../members/member_providers.dart';
 import 'group_providers.dart';
 
@@ -44,6 +45,23 @@ class _GroupDetails extends ConsumerWidget {
       loading: () => 'Loading member count…',
       error: (error, stackTrace) => 'Could not load member count: $error',
     );
+    final activeMemberCount = members.when(
+      data: (items) =>
+          items.where((member) => member.status == 'active').length,
+      loading: () => null,
+      error: (error, stackTrace) => null,
+    );
+    final suspendedMemberCount = members.when(
+      data: (items) =>
+          items.where((member) => member.status == 'suspended').length,
+      loading: () => null,
+      error: (error, stackTrace) => null,
+    );
+    final canActivate =
+        group.status == 'draft' &&
+        activeMemberCount != null &&
+        activeMemberCount >= 2 &&
+        suspendedMemberCount == 0;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -83,8 +101,64 @@ class _GroupDetails extends ConsumerWidget {
         _DetailRow('First due date', group.firstDueDate),
         _DetailRow('Time zone', group.timeZone),
         _DetailRow('Status', _statusLabel(group.status)),
+        if (group.status == 'draft') ...[
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: canActivate ? () => _activateGroup(context, ref) : null,
+            child: const Text('Activate group'),
+          ),
+          if (!canActivate)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                activeMemberCount == null
+                    ? 'Member eligibility could not be checked.'
+                    : activeMemberCount < 2
+                    ? 'Add at least two active members to activate this group.'
+                    : suspendedMemberCount != 0
+                    ? 'Reactivate or remove suspended members before activation.'
+                    : 'This group is not ready to activate.',
+              ),
+            ),
+        ],
       ],
     );
+  }
+
+  Future<void> _activateGroup(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Activate group?'),
+        content: const Text(
+          'Activation creates all contribution periods and member obligations. '
+          'Members, schedule, and contribution amount cannot be changed afterward.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Activate'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref.read(contributionRepositoryProvider).activateGroup(group.id);
+      ref.invalidate(groupByIdProvider(group.id));
+      ref.invalidate(groupListProvider);
+      ref.invalidate(membersByGroupProvider(group.id));
+    } on Exception catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not activate group: $error')),
+        );
+      }
+    }
   }
 }
 

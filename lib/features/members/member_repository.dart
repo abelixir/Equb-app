@@ -57,6 +57,7 @@ class MemberRepository {
 
     return _database.transaction(() async {
       final group = await _requireEditableGroup(groupId);
+      _requireDraftRoster(group);
       final count = await _countMembers(groupId);
       if (count >= group.memberLimit) {
         throw const MemberValidationException(
@@ -158,7 +159,8 @@ class MemberRepository {
     final operationId = _uuid.v4();
 
     return _database.transaction(() async {
-      await _requireEditableGroup(groupId);
+      final group = await _requireEditableGroup(groupId);
+      _requireDraftRoster(group);
       final oldMember = await _requireEditableMember(groupId, memberId);
       final now = _nextUpdatedAt(oldMember.updatedAt);
       final removedMember = oldMember.copyWith(
@@ -254,6 +256,14 @@ class MemberRepository {
       throw const MemberValidationException('Completed groups are read-only.');
     }
     return group;
+  }
+
+  void _requireDraftRoster(EqubGroup group) {
+    if (group.status != 'draft') {
+      throw const MemberValidationException(
+        'Members cannot be added or removed after group activation.',
+      );
+    }
   }
 
   Future<Membership> _requireEditableMember(

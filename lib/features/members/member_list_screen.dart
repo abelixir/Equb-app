@@ -58,6 +58,7 @@ class _MemberList extends StatelessWidget {
         .where((member) => member.status != 'removed')
         .length;
     final isReadOnly = group.status == 'completed';
+    final canChangeRoster = group.status == 'draft';
     final isFull = activeCount >= group.memberLimit;
     return Column(
       children: [
@@ -115,10 +116,11 @@ class _MemberList extends StatelessWidget {
                                         : 'Reactivate',
                                   ),
                                 ),
-                                const PopupMenuItem(
-                                  value: 'remove',
-                                  child: Text('Remove'),
-                                ),
+                                if (canChangeRoster)
+                                  const PopupMenuItem(
+                                    value: 'remove',
+                                    child: Text('Remove'),
+                                  ),
                               ],
                             ),
                       onTap: member.status == 'removed' || isReadOnly
@@ -135,7 +137,15 @@ class _MemberList extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (isFull && !isReadOnly)
+              if (!canChangeRoster && !isReadOnly)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'Members cannot be added after group activation.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              if (isFull && canChangeRoster)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
@@ -144,7 +154,7 @@ class _MemberList extends StatelessWidget {
                   ),
                 ),
               FilledButton.icon(
-                onPressed: isFull || isReadOnly
+                onPressed: isFull || isReadOnly || !canChangeRoster
                     ? null
                     : () => context.push('/groups/$groupId/members/new'),
                 icon: const Icon(Icons.person_add_alt_1),

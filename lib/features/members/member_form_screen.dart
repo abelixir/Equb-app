@@ -34,6 +34,11 @@ class MemberFormScreen extends ConsumerWidget {
           if (groupValue.status == 'completed') {
             return const Center(child: Text('Completed groups are read-only.'));
           }
+          if (memberId == null && groupValue.status != 'draft') {
+            return const Center(
+              child: Text('Members cannot be added after group activation.'),
+            );
+          }
           if (member == null) {
             return _MemberForm(groupId: groupId);
           }

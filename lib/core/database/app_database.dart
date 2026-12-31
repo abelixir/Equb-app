@@ -110,38 +110,123 @@ class Memberships extends Table {
   ];
 }
 
-@DriftDatabase(tables: [EqubGroups, AuditEvents, Memberships])
+class ContributionPeriods extends Table {
+  @override
+  String get tableName => 'contribution_periods';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  IntColumn get sequenceNumber => integer()();
+  TextColumn get dueDate => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {groupId, sequenceNumber},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (sequence_number >= 1)',
+    "CHECK (date(due_date) IS NOT NULL AND date(due_date) = due_date)",
+  ];
+}
+
+class Obligations extends Table {
+  @override
+  String get tableName => 'obligations';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get periodId => text().references(
+    ContributionPeriods,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get memberId =>
+      text().references(Memberships, #id, onDelete: KeyAction.restrict)();
+  IntColumn get expectedAmountMinor => integer()();
+  IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {periodId, memberId},
+  ];
+
+  @override
+  List<String> get customConstraints => ['CHECK (expected_amount_minor > 0)'];
+}
+
+class PaymentEntries extends Table {
+  @override
+  String get tableName => 'payment_entries';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get obligationId =>
+      text().references(Obligations, #id, onDelete: KeyAction.restrict)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get paymentDate => text()();
+  TextColumn get method => text()();
+  TextColumn get reference => text().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get operationId => text().unique()();
+  IntColumn get recordedAt => integer().map(const UtcDateTimeConverter())();
+  TextColumn get recordedBy => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (amount_minor > 0)',
+    "CHECK (date(payment_date) IS NOT NULL AND date(payment_date) = payment_date)",
+    "CHECK (method IN ('cash', 'bank_transfer', 'mobile_money', 'other'))",
+  ];
+}
+
+@DriftDatabase(
+  tables: [
+    EqubGroups,
+    AuditEvents,
+    Memberships,
+    ContributionPeriods,
+    Obligations,
+    PaymentEntries,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'equb_app'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await _createMembershipPhoneIndex();
-      await customStatement('''
-        CREATE TRIGGER audit_events_no_update
-        BEFORE UPDATE ON audit_events
-        BEGIN
-          SELECT RAISE(ABORT, 'audit_events is append-only');
-        END
-      ''');
-      await customStatement('''
-        CREATE TRIGGER audit_events_no_delete
-        BEFORE DELETE ON audit_events
-        BEGIN
-          SELECT RAISE(ABORT, 'audit_events is append-only');
-        END
-      ''');
+      await _createAppendOnlyTriggers();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.createTable(memberships);
         await _createMembershipPhoneIndex();
+      }
+      if (from < 3) {
+        await migrator.createTable(contributionPeriods);
+        await migrator.createTable(obligations);
+        await migrator.createTable(paymentEntries);
+        await _createAppendOnlyTriggers();
       }
     },
     beforeOpen: (_) async {
@@ -154,4 +239,35 @@ class AppDatabase extends _$AppDatabase {
     ON memberships (group_id, phone)
     WHERE status <> 'removed'
   ''');
+
+  Future<void> _createAppendOnlyTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS audit_events_no_update
+      BEFORE UPDATE ON audit_events
+      BEGIN
+        SELECT RAISE(ABORT, 'audit_events is append-only');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
+      BEFORE DELETE ON audit_events
+      BEGIN
+        SELECT RAISE(ABORT, 'audit_events is append-only');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payment_entries_no_update
+      BEFORE UPDATE ON payment_entries
+      BEGIN
+        SELECT RAISE(ABORT, 'payment_entries is append-only');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payment_entries_no_delete
+      BEFORE DELETE ON payment_entries
+      BEGIN
+        SELECT RAISE(ABORT, 'payment_entries is append-only');
+      END
+    ''');
+  }
 }

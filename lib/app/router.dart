@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../features/groups/create_group_screen.dart';
 import '../features/groups/group_detail_screen.dart';
 import '../features/groups/group_list_screen.dart';
+import '../features/contributions/contributions_screen.dart';
+import '../features/contributions/obligation_detail_screen.dart';
+import '../features/contributions/record_payment_screen.dart';
 import '../features/members/member_form_screen.dart';
 import '../features/members/member_list_screen.dart';
 
@@ -44,6 +47,8 @@ final router = GoRouter(
                 path: tab.path,
                 builder: (context, state) => tab.path == '/groups'
                     ? const GroupListScreen()
+                    : tab.path == '/contributions'
+                    ? const ContributionsScreen()
                     : Scaffold(
                         appBar: AppBar(title: Text(tab.label)),
                         body: Center(child: Text('${tab.label} coming soon')),
@@ -52,6 +57,23 @@ final router = GoRouter(
             ],
           ),
       ],
+    ),
+    GoRoute(
+      path:
+          '/groups/:id/contributions/:periodId/obligations/:obligationId/payment',
+      builder: (context, state) => RecordPaymentScreen(
+        groupId: state.pathParameters['id']!,
+        periodId: state.pathParameters['periodId']!,
+        obligationId: state.pathParameters['obligationId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/groups/:id/contributions/:periodId/obligations/:obligationId',
+      builder: (context, state) => ObligationDetailScreen(
+        groupId: state.pathParameters['id']!,
+        periodId: state.pathParameters['periodId']!,
+        obligationId: state.pathParameters['obligationId']!,
+      ),
     ),
     GoRoute(
       path: '/groups/new',

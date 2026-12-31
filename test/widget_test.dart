@@ -35,7 +35,10 @@ void main() {
 
     await tester.tap(find.text('Contributions'));
     await tester.pumpAndSettle();
-    expect(find.text('Contributions coming soon'), findsOneWidget);
+    expect(
+      find.text('Activate a group to view contributions.'),
+      findsOneWidget,
+    );
     await _disposeApp(tester);
   });
 
