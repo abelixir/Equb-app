@@ -16,7 +16,7 @@ class MemberListScreen extends ConsumerWidget {
     final group = ref.watch(groupByIdProvider(groupId));
     final members = ref.watch(membersByGroupProvider(groupId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Members')),
+      appBar: AppBar(leading: const BackButton(), title: const Text('Members')),
       body: group.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

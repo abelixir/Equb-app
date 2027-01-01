@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/navigation_menu.dart';
 import '../../core/money.dart';
 import '../../core/database/app_database.dart';
 import 'group_providers.dart';
@@ -13,7 +14,10 @@ class GroupListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(groupListProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Groups')),
+      appBar: AppBar(
+        leading: const NavigationMenuButton(),
+        title: const Text('Groups'),
+      ),
       body: groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(

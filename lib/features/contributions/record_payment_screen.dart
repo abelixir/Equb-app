@@ -27,7 +27,10 @@ class RecordPaymentScreen extends ConsumerWidget {
     );
     final group = ref.watch(groupByIdProvider(groupId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Record payment')),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Record payment'),
+      ),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

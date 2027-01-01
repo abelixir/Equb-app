@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/navigation_menu.dart';
 import '../../core/money.dart';
 import '../groups/group_providers.dart';
 import 'contribution_providers.dart';
@@ -23,7 +24,10 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
   Widget build(BuildContext context) {
     final groups = ref.watch(groupListProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Contributions')),
+      appBar: AppBar(
+        leading: const NavigationMenuButton(),
+        title: const Text('Contributions'),
+      ),
       body: groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

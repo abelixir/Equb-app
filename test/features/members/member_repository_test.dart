@@ -225,7 +225,7 @@ void main() {
       ),
     );
 
-    expect(database.schemaVersion, 3);
+    expect(database.schemaVersion, 4);
     expect(await database.select(database.equbGroups).get(), hasLength(1));
     expect(await database.select(database.auditEvents).get(), hasLength(1));
     expect(await database.select(database.memberships).get(), isEmpty);

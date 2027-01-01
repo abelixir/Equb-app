@@ -57,7 +57,10 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create group')),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Create group'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

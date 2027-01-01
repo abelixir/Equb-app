@@ -414,7 +414,7 @@ void main() {
         ),
       );
 
-      expect(database.schemaVersion, 3);
+      expect(database.schemaVersion, 4);
       expect(await database.select(database.equbGroups).get(), hasLength(1));
       expect(await database.select(database.memberships).get(), hasLength(1));
       expect(await database.select(database.auditEvents).get(), hasLength(1));
@@ -424,6 +424,8 @@ void main() {
       );
       expect(await database.select(database.obligations).get(), isEmpty);
       expect(await database.select(database.paymentEntries).get(), isEmpty);
+      expect(await database.select(database.payoutAssignments).get(), isEmpty);
+      expect(await database.select(database.payouts).get(), isEmpty);
     },
   );
 }

@@ -193,6 +193,75 @@ class PaymentEntries extends Table {
   ];
 }
 
+class PayoutAssignments extends Table {
+  @override
+  String get tableName => 'payout_assignments';
+
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get periodId => text().references(
+    ContributionPeriods,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get memberId =>
+      text().references(Memberships, #id, onDelete: KeyAction.restrict)();
+  IntColumn get sequenceNumber => integer()();
+  IntColumn get confirmedAt => integer().map(const UtcDateTimeConverter())();
+
+  @override
+  Set<Column> get primaryKey => {groupId, periodId};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {groupId, memberId},
+    {groupId, sequenceNumber},
+  ];
+
+  @override
+  List<String> get customConstraints => ['CHECK (sequence_number >= 1)'];
+}
+
+class Payouts extends Table {
+  @override
+  String get tableName => 'payouts';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get periodId => text().references(
+    ContributionPeriods,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get memberId =>
+      text().references(Memberships, #id, onDelete: KeyAction.restrict)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get payoutDate => text()();
+  TextColumn get method => text()();
+  TextColumn get reference => text().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get operationId => text().unique()();
+  IntColumn get recordedAt => integer().map(const UtcDateTimeConverter())();
+  TextColumn get recordedBy => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {groupId, periodId},
+    {groupId, memberId},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (amount_minor > 0)',
+    "CHECK (date(payout_date) IS NOT NULL AND date(payout_date) = payout_date)",
+    "CHECK (method IN ('cash', 'bank_transfer', 'mobile_money', 'other'))",
+  ];
+}
+
 @DriftDatabase(
   tables: [
     EqubGroups,
@@ -201,6 +270,8 @@ class PaymentEntries extends Table {
     ContributionPeriods,
     Obligations,
     PaymentEntries,
+    PayoutAssignments,
+    Payouts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -208,7 +279,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'equb_app'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -216,6 +287,7 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await _createMembershipPhoneIndex();
       await _createAppendOnlyTriggers();
+      await _createPayoutTriggers();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -227,6 +299,11 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(obligations);
         await migrator.createTable(paymentEntries);
         await _createAppendOnlyTriggers();
+      }
+      if (from < 4) {
+        await migrator.createTable(payoutAssignments);
+        await migrator.createTable(payouts);
+        await _createPayoutTriggers();
       }
     },
     beforeOpen: (_) async {
@@ -267,6 +344,37 @@ class AppDatabase extends _$AppDatabase {
       BEFORE DELETE ON payment_entries
       BEGIN
         SELECT RAISE(ABORT, 'payment_entries is append-only');
+      END
+    ''');
+  }
+
+  Future<void> _createPayoutTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payout_assignments_no_update
+      BEFORE UPDATE ON payout_assignments
+      BEGIN
+        SELECT RAISE(ABORT, 'payout assignments are locked');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payout_assignments_no_delete
+      BEFORE DELETE ON payout_assignments
+      BEGIN
+        SELECT RAISE(ABORT, 'payout assignments are locked');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payouts_no_update
+      BEFORE UPDATE ON payouts
+      BEGIN
+        SELECT RAISE(ABORT, 'payouts are append-only');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payouts_no_delete
+      BEFORE DELETE ON payouts
+      BEGIN
+        SELECT RAISE(ABORT, 'payouts are append-only');
       END
     ''');
   }

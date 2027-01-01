@@ -28,17 +28,66 @@ void main() {
   testWidgets('switches between tabs', (tester) async {
     await _pumpApp(tester, database);
 
-    expect(find.text('Home coming soon'), findsOneWidget);
-    await tester.tap(find.text('Groups'));
+    expect(find.text('Start your first Equb'), findsOneWidget);
+    await _selectSection(tester, 'Groups');
     await tester.pumpAndSettle();
     expect(find.text('No groups yet'), findsOneWidget);
 
-    await tester.tap(find.text('Contributions'));
+    await _selectSection(tester, 'Contributions');
     await tester.pumpAndSettle();
     expect(
       find.text('Activate a group to view contributions.'),
       findsOneWidget,
     );
+    await _disposeApp(tester);
+  });
+
+  testWidgets('drawer closes after choosing a section', (tester) async {
+    await _pumpApp(tester, database);
+
+    await tester.tap(find.byKey(const ValueKey('navigation-menu-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Equb'), findsOneWidget);
+    expect(find.byType(Drawer), findsOneWidget);
+
+    await tester.tap(find.text('Groups').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No groups yet'), findsOneWidget);
+    expect(find.byType(Drawer), findsNothing);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('uses a permanent sidebar on wide screens', (tester) async {
+    tester.view.physicalSize = const Size(1000, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpApp(tester, database);
+
+    expect(find.text('Equb'), findsOneWidget);
+    expect(find.byType(Drawer), findsNothing);
+    expect(find.byKey(const ValueKey('navigation-menu-button')), findsNothing);
+    await tester.tap(find.text('Groups').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No groups yet'), findsOneWidget);
+    await _disposeApp(tester);
+  });
+
+  testWidgets('Android back from another section returns to Home', (
+    tester,
+  ) async {
+    await _pumpApp(tester, database);
+    await _selectSection(tester, 'Groups');
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Start your first Equb'), findsOneWidget);
     await _disposeApp(tester);
   });
 
@@ -82,6 +131,7 @@ void main() {
     await tester.tap(find.text('Family Equb'));
     await tester.pumpAndSettle();
     expect(find.text('Group details'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Name'), findsOneWidget);
     await _disposeApp(tester);
   });
@@ -111,6 +161,7 @@ void main() {
     await _pumpApp(tester, database);
     router.go('/groups/${group.id}/members/new');
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Back'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Abebe Kebede');
     await tester.enterText(find.byType(TextFormField).at(1), '0912345678');
@@ -126,8 +177,21 @@ void main() {
 
 Future<void> _openGroups(WidgetTester tester, AppDatabase database) async {
   await _pumpApp(tester, database);
-  await tester.tap(find.text('Groups'));
+  await _selectSection(tester, 'Groups');
   await tester.pumpAndSettle();
+}
+
+Future<void> _selectSection(WidgetTester tester, String label) async {
+  if (find
+      .byKey(const ValueKey('navigation-menu-button'))
+      .evaluate()
+      .isNotEmpty) {
+    await tester.tap(find.byKey(const ValueKey('navigation-menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).last);
+  } else {
+    await tester.tap(find.text(label).first);
+  }
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppDatabase database) async {

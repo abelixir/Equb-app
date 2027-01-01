@@ -21,6 +21,7 @@ class MemberFormScreen extends ConsumerWidget {
         : ref.watch(memberByIdProvider((groupId, memberId!)));
     return Scaffold(
       appBar: AppBar(
+        leading: const BackButton(),
         title: Text(memberId == null ? 'Add member' : 'Edit member'),
       ),
       body: group.when(

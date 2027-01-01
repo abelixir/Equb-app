@@ -17,7 +17,10 @@ class GroupDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final group = ref.watch(groupByIdProvider(groupId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Group details')),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Group details'),
+      ),
       body: group.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

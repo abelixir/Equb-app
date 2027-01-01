@@ -26,7 +26,10 @@ class ObligationDetailScreen extends ConsumerWidget {
     );
     final group = ref.watch(groupByIdProvider(groupId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Obligation details')),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Obligation details'),
+      ),
       body: details.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>

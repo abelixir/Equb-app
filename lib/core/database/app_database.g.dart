@@ -3769,6 +3769,1129 @@ class PaymentEntriesCompanion extends UpdateCompanion<PaymentEntry> {
   }
 }
 
+class $PayoutAssignmentsTable extends PayoutAssignments
+    with TableInfo<$PayoutAssignmentsTable, PayoutAssignment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PayoutAssignmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES "groups" (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _periodIdMeta = const VerificationMeta(
+    'periodId',
+  );
+  @override
+  late final GeneratedColumn<String> periodId = GeneratedColumn<String>(
+    'period_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES contribution_periods (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _memberIdMeta = const VerificationMeta(
+    'memberId',
+  );
+  @override
+  late final GeneratedColumn<String> memberId = GeneratedColumn<String>(
+    'member_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES memberships (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _sequenceNumberMeta = const VerificationMeta(
+    'sequenceNumber',
+  );
+  @override
+  late final GeneratedColumn<int> sequenceNumber = GeneratedColumn<int>(
+    'sequence_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> confirmedAt =
+      GeneratedColumn<int>(
+        'confirmed_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PayoutAssignmentsTable.$converterconfirmedAt);
+  @override
+  List<GeneratedColumn> get $columns => [
+    groupId,
+    periodId,
+    memberId,
+    sequenceNumber,
+    confirmedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payout_assignments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PayoutAssignment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('period_id')) {
+      context.handle(
+        _periodIdMeta,
+        periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodIdMeta);
+    }
+    if (data.containsKey('member_id')) {
+      context.handle(
+        _memberIdMeta,
+        memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memberIdMeta);
+    }
+    if (data.containsKey('sequence_number')) {
+      context.handle(
+        _sequenceNumberMeta,
+        sequenceNumber.isAcceptableOrUnknown(
+          data['sequence_number']!,
+          _sequenceNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sequenceNumberMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {groupId, periodId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {groupId, memberId},
+    {groupId, sequenceNumber},
+  ];
+  @override
+  PayoutAssignment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PayoutAssignment(
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      periodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_id'],
+      )!,
+      memberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}member_id'],
+      )!,
+      sequenceNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequence_number'],
+      )!,
+      confirmedAt: $PayoutAssignmentsTable.$converterconfirmedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}confirmed_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $PayoutAssignmentsTable createAlias(String alias) {
+    return $PayoutAssignmentsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterconfirmedAt =
+      const UtcDateTimeConverter();
+}
+
+class PayoutAssignment extends DataClass
+    implements Insertable<PayoutAssignment> {
+  final String groupId;
+  final String periodId;
+  final String memberId;
+  final int sequenceNumber;
+  final DateTime confirmedAt;
+  const PayoutAssignment({
+    required this.groupId,
+    required this.periodId,
+    required this.memberId,
+    required this.sequenceNumber,
+    required this.confirmedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['group_id'] = Variable<String>(groupId);
+    map['period_id'] = Variable<String>(periodId);
+    map['member_id'] = Variable<String>(memberId);
+    map['sequence_number'] = Variable<int>(sequenceNumber);
+    {
+      map['confirmed_at'] = Variable<int>(
+        $PayoutAssignmentsTable.$converterconfirmedAt.toSql(confirmedAt),
+      );
+    }
+    return map;
+  }
+
+  PayoutAssignmentsCompanion toCompanion(bool nullToAbsent) {
+    return PayoutAssignmentsCompanion(
+      groupId: Value(groupId),
+      periodId: Value(periodId),
+      memberId: Value(memberId),
+      sequenceNumber: Value(sequenceNumber),
+      confirmedAt: Value(confirmedAt),
+    );
+  }
+
+  factory PayoutAssignment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PayoutAssignment(
+      groupId: serializer.fromJson<String>(json['groupId']),
+      periodId: serializer.fromJson<String>(json['periodId']),
+      memberId: serializer.fromJson<String>(json['memberId']),
+      sequenceNumber: serializer.fromJson<int>(json['sequenceNumber']),
+      confirmedAt: serializer.fromJson<DateTime>(json['confirmedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'groupId': serializer.toJson<String>(groupId),
+      'periodId': serializer.toJson<String>(periodId),
+      'memberId': serializer.toJson<String>(memberId),
+      'sequenceNumber': serializer.toJson<int>(sequenceNumber),
+      'confirmedAt': serializer.toJson<DateTime>(confirmedAt),
+    };
+  }
+
+  PayoutAssignment copyWith({
+    String? groupId,
+    String? periodId,
+    String? memberId,
+    int? sequenceNumber,
+    DateTime? confirmedAt,
+  }) => PayoutAssignment(
+    groupId: groupId ?? this.groupId,
+    periodId: periodId ?? this.periodId,
+    memberId: memberId ?? this.memberId,
+    sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+    confirmedAt: confirmedAt ?? this.confirmedAt,
+  );
+  PayoutAssignment copyWithCompanion(PayoutAssignmentsCompanion data) {
+    return PayoutAssignment(
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      periodId: data.periodId.present ? data.periodId.value : this.periodId,
+      memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      sequenceNumber: data.sequenceNumber.present
+          ? data.sequenceNumber.value
+          : this.sequenceNumber,
+      confirmedAt: data.confirmedAt.present
+          ? data.confirmedAt.value
+          : this.confirmedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PayoutAssignment(')
+          ..write('groupId: $groupId, ')
+          ..write('periodId: $periodId, ')
+          ..write('memberId: $memberId, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('confirmedAt: $confirmedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(groupId, periodId, memberId, sequenceNumber, confirmedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PayoutAssignment &&
+          other.groupId == this.groupId &&
+          other.periodId == this.periodId &&
+          other.memberId == this.memberId &&
+          other.sequenceNumber == this.sequenceNumber &&
+          other.confirmedAt == this.confirmedAt);
+}
+
+class PayoutAssignmentsCompanion extends UpdateCompanion<PayoutAssignment> {
+  final Value<String> groupId;
+  final Value<String> periodId;
+  final Value<String> memberId;
+  final Value<int> sequenceNumber;
+  final Value<DateTime> confirmedAt;
+  final Value<int> rowid;
+  const PayoutAssignmentsCompanion({
+    this.groupId = const Value.absent(),
+    this.periodId = const Value.absent(),
+    this.memberId = const Value.absent(),
+    this.sequenceNumber = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PayoutAssignmentsCompanion.insert({
+    required String groupId,
+    required String periodId,
+    required String memberId,
+    required int sequenceNumber,
+    required DateTime confirmedAt,
+    this.rowid = const Value.absent(),
+  }) : groupId = Value(groupId),
+       periodId = Value(periodId),
+       memberId = Value(memberId),
+       sequenceNumber = Value(sequenceNumber),
+       confirmedAt = Value(confirmedAt);
+  static Insertable<PayoutAssignment> custom({
+    Expression<String>? groupId,
+    Expression<String>? periodId,
+    Expression<String>? memberId,
+    Expression<int>? sequenceNumber,
+    Expression<int>? confirmedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (groupId != null) 'group_id': groupId,
+      if (periodId != null) 'period_id': periodId,
+      if (memberId != null) 'member_id': memberId,
+      if (sequenceNumber != null) 'sequence_number': sequenceNumber,
+      if (confirmedAt != null) 'confirmed_at': confirmedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PayoutAssignmentsCompanion copyWith({
+    Value<String>? groupId,
+    Value<String>? periodId,
+    Value<String>? memberId,
+    Value<int>? sequenceNumber,
+    Value<DateTime>? confirmedAt,
+    Value<int>? rowid,
+  }) {
+    return PayoutAssignmentsCompanion(
+      groupId: groupId ?? this.groupId,
+      periodId: periodId ?? this.periodId,
+      memberId: memberId ?? this.memberId,
+      sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+      confirmedAt: confirmedAt ?? this.confirmedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (periodId.present) {
+      map['period_id'] = Variable<String>(periodId.value);
+    }
+    if (memberId.present) {
+      map['member_id'] = Variable<String>(memberId.value);
+    }
+    if (sequenceNumber.present) {
+      map['sequence_number'] = Variable<int>(sequenceNumber.value);
+    }
+    if (confirmedAt.present) {
+      map['confirmed_at'] = Variable<int>(
+        $PayoutAssignmentsTable.$converterconfirmedAt.toSql(confirmedAt.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PayoutAssignmentsCompanion(')
+          ..write('groupId: $groupId, ')
+          ..write('periodId: $periodId, ')
+          ..write('memberId: $memberId, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PayoutsTable extends Payouts with TableInfo<$PayoutsTable, Payout> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PayoutsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES "groups" (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _periodIdMeta = const VerificationMeta(
+    'periodId',
+  );
+  @override
+  late final GeneratedColumn<String> periodId = GeneratedColumn<String>(
+    'period_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES contribution_periods (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _memberIdMeta = const VerificationMeta(
+    'memberId',
+  );
+  @override
+  late final GeneratedColumn<String> memberId = GeneratedColumn<String>(
+    'member_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES memberships (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payoutDateMeta = const VerificationMeta(
+    'payoutDate',
+  );
+  @override
+  late final GeneratedColumn<String> payoutDate = GeneratedColumn<String>(
+    'payout_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> recordedAt =
+      GeneratedColumn<int>(
+        'recorded_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PayoutsTable.$converterrecordedAt);
+  static const VerificationMeta _recordedByMeta = const VerificationMeta(
+    'recordedBy',
+  );
+  @override
+  late final GeneratedColumn<String> recordedBy = GeneratedColumn<String>(
+    'recorded_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    groupId,
+    periodId,
+    memberId,
+    amountMinor,
+    payoutDate,
+    method,
+    reference,
+    note,
+    operationId,
+    recordedAt,
+    recordedBy,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payouts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Payout> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('period_id')) {
+      context.handle(
+        _periodIdMeta,
+        periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodIdMeta);
+    }
+    if (data.containsKey('member_id')) {
+      context.handle(
+        _memberIdMeta,
+        memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memberIdMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('payout_date')) {
+      context.handle(
+        _payoutDateMeta,
+        payoutDate.isAcceptableOrUnknown(data['payout_date']!, _payoutDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payoutDateMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationIdMeta);
+    }
+    if (data.containsKey('recorded_by')) {
+      context.handle(
+        _recordedByMeta,
+        recordedBy.isAcceptableOrUnknown(data['recorded_by']!, _recordedByMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {groupId, periodId},
+    {groupId, memberId},
+  ];
+  @override
+  Payout map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Payout(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      periodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_id'],
+      )!,
+      memberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}member_id'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      payoutDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payout_date'],
+      )!,
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      )!,
+      recordedAt: $PayoutsTable.$converterrecordedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}recorded_at'],
+        )!,
+      ),
+      recordedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recorded_by'],
+      ),
+    );
+  }
+
+  @override
+  $PayoutsTable createAlias(String alias) {
+    return $PayoutsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterrecordedAt =
+      const UtcDateTimeConverter();
+}
+
+class Payout extends DataClass implements Insertable<Payout> {
+  final String id;
+  final String groupId;
+  final String periodId;
+  final String memberId;
+  final int amountMinor;
+  final String payoutDate;
+  final String method;
+  final String? reference;
+  final String? note;
+  final String operationId;
+  final DateTime recordedAt;
+  final String? recordedBy;
+  const Payout({
+    required this.id,
+    required this.groupId,
+    required this.periodId,
+    required this.memberId,
+    required this.amountMinor,
+    required this.payoutDate,
+    required this.method,
+    this.reference,
+    this.note,
+    required this.operationId,
+    required this.recordedAt,
+    this.recordedBy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['group_id'] = Variable<String>(groupId);
+    map['period_id'] = Variable<String>(periodId);
+    map['member_id'] = Variable<String>(memberId);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['payout_date'] = Variable<String>(payoutDate);
+    map['method'] = Variable<String>(method);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['operation_id'] = Variable<String>(operationId);
+    {
+      map['recorded_at'] = Variable<int>(
+        $PayoutsTable.$converterrecordedAt.toSql(recordedAt),
+      );
+    }
+    if (!nullToAbsent || recordedBy != null) {
+      map['recorded_by'] = Variable<String>(recordedBy);
+    }
+    return map;
+  }
+
+  PayoutsCompanion toCompanion(bool nullToAbsent) {
+    return PayoutsCompanion(
+      id: Value(id),
+      groupId: Value(groupId),
+      periodId: Value(periodId),
+      memberId: Value(memberId),
+      amountMinor: Value(amountMinor),
+      payoutDate: Value(payoutDate),
+      method: Value(method),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      operationId: Value(operationId),
+      recordedAt: Value(recordedAt),
+      recordedBy: recordedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordedBy),
+    );
+  }
+
+  factory Payout.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Payout(
+      id: serializer.fromJson<String>(json['id']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      periodId: serializer.fromJson<String>(json['periodId']),
+      memberId: serializer.fromJson<String>(json['memberId']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      payoutDate: serializer.fromJson<String>(json['payoutDate']),
+      method: serializer.fromJson<String>(json['method']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      note: serializer.fromJson<String?>(json['note']),
+      operationId: serializer.fromJson<String>(json['operationId']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      recordedBy: serializer.fromJson<String?>(json['recordedBy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'groupId': serializer.toJson<String>(groupId),
+      'periodId': serializer.toJson<String>(periodId),
+      'memberId': serializer.toJson<String>(memberId),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'payoutDate': serializer.toJson<String>(payoutDate),
+      'method': serializer.toJson<String>(method),
+      'reference': serializer.toJson<String?>(reference),
+      'note': serializer.toJson<String?>(note),
+      'operationId': serializer.toJson<String>(operationId),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'recordedBy': serializer.toJson<String?>(recordedBy),
+    };
+  }
+
+  Payout copyWith({
+    String? id,
+    String? groupId,
+    String? periodId,
+    String? memberId,
+    int? amountMinor,
+    String? payoutDate,
+    String? method,
+    Value<String?> reference = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? operationId,
+    DateTime? recordedAt,
+    Value<String?> recordedBy = const Value.absent(),
+  }) => Payout(
+    id: id ?? this.id,
+    groupId: groupId ?? this.groupId,
+    periodId: periodId ?? this.periodId,
+    memberId: memberId ?? this.memberId,
+    amountMinor: amountMinor ?? this.amountMinor,
+    payoutDate: payoutDate ?? this.payoutDate,
+    method: method ?? this.method,
+    reference: reference.present ? reference.value : this.reference,
+    note: note.present ? note.value : this.note,
+    operationId: operationId ?? this.operationId,
+    recordedAt: recordedAt ?? this.recordedAt,
+    recordedBy: recordedBy.present ? recordedBy.value : this.recordedBy,
+  );
+  Payout copyWithCompanion(PayoutsCompanion data) {
+    return Payout(
+      id: data.id.present ? data.id.value : this.id,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      periodId: data.periodId.present ? data.periodId.value : this.periodId,
+      memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      payoutDate: data.payoutDate.present
+          ? data.payoutDate.value
+          : this.payoutDate,
+      method: data.method.present ? data.method.value : this.method,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      note: data.note.present ? data.note.value : this.note,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      recordedBy: data.recordedBy.present
+          ? data.recordedBy.value
+          : this.recordedBy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Payout(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('periodId: $periodId, ')
+          ..write('memberId: $memberId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('payoutDate: $payoutDate, ')
+          ..write('method: $method, ')
+          ..write('reference: $reference, ')
+          ..write('note: $note, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('recordedBy: $recordedBy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    groupId,
+    periodId,
+    memberId,
+    amountMinor,
+    payoutDate,
+    method,
+    reference,
+    note,
+    operationId,
+    recordedAt,
+    recordedBy,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Payout &&
+          other.id == this.id &&
+          other.groupId == this.groupId &&
+          other.periodId == this.periodId &&
+          other.memberId == this.memberId &&
+          other.amountMinor == this.amountMinor &&
+          other.payoutDate == this.payoutDate &&
+          other.method == this.method &&
+          other.reference == this.reference &&
+          other.note == this.note &&
+          other.operationId == this.operationId &&
+          other.recordedAt == this.recordedAt &&
+          other.recordedBy == this.recordedBy);
+}
+
+class PayoutsCompanion extends UpdateCompanion<Payout> {
+  final Value<String> id;
+  final Value<String> groupId;
+  final Value<String> periodId;
+  final Value<String> memberId;
+  final Value<int> amountMinor;
+  final Value<String> payoutDate;
+  final Value<String> method;
+  final Value<String?> reference;
+  final Value<String?> note;
+  final Value<String> operationId;
+  final Value<DateTime> recordedAt;
+  final Value<String?> recordedBy;
+  final Value<int> rowid;
+  const PayoutsCompanion({
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.periodId = const Value.absent(),
+    this.memberId = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.payoutDate = const Value.absent(),
+    this.method = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.note = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.recordedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PayoutsCompanion.insert({
+    required String id,
+    required String groupId,
+    required String periodId,
+    required String memberId,
+    required int amountMinor,
+    required String payoutDate,
+    required String method,
+    this.reference = const Value.absent(),
+    this.note = const Value.absent(),
+    required String operationId,
+    required DateTime recordedAt,
+    this.recordedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       groupId = Value(groupId),
+       periodId = Value(periodId),
+       memberId = Value(memberId),
+       amountMinor = Value(amountMinor),
+       payoutDate = Value(payoutDate),
+       method = Value(method),
+       operationId = Value(operationId),
+       recordedAt = Value(recordedAt);
+  static Insertable<Payout> custom({
+    Expression<String>? id,
+    Expression<String>? groupId,
+    Expression<String>? periodId,
+    Expression<String>? memberId,
+    Expression<int>? amountMinor,
+    Expression<String>? payoutDate,
+    Expression<String>? method,
+    Expression<String>? reference,
+    Expression<String>? note,
+    Expression<String>? operationId,
+    Expression<int>? recordedAt,
+    Expression<String>? recordedBy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (periodId != null) 'period_id': periodId,
+      if (memberId != null) 'member_id': memberId,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (payoutDate != null) 'payout_date': payoutDate,
+      if (method != null) 'method': method,
+      if (reference != null) 'reference': reference,
+      if (note != null) 'note': note,
+      if (operationId != null) 'operation_id': operationId,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (recordedBy != null) 'recorded_by': recordedBy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PayoutsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? groupId,
+    Value<String>? periodId,
+    Value<String>? memberId,
+    Value<int>? amountMinor,
+    Value<String>? payoutDate,
+    Value<String>? method,
+    Value<String?>? reference,
+    Value<String?>? note,
+    Value<String>? operationId,
+    Value<DateTime>? recordedAt,
+    Value<String?>? recordedBy,
+    Value<int>? rowid,
+  }) {
+    return PayoutsCompanion(
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      periodId: periodId ?? this.periodId,
+      memberId: memberId ?? this.memberId,
+      amountMinor: amountMinor ?? this.amountMinor,
+      payoutDate: payoutDate ?? this.payoutDate,
+      method: method ?? this.method,
+      reference: reference ?? this.reference,
+      note: note ?? this.note,
+      operationId: operationId ?? this.operationId,
+      recordedAt: recordedAt ?? this.recordedAt,
+      recordedBy: recordedBy ?? this.recordedBy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (periodId.present) {
+      map['period_id'] = Variable<String>(periodId.value);
+    }
+    if (memberId.present) {
+      map['member_id'] = Variable<String>(memberId.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (payoutDate.present) {
+      map['payout_date'] = Variable<String>(payoutDate.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<int>(
+        $PayoutsTable.$converterrecordedAt.toSql(recordedAt.value),
+      );
+    }
+    if (recordedBy.present) {
+      map['recorded_by'] = Variable<String>(recordedBy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PayoutsCompanion(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('periodId: $periodId, ')
+          ..write('memberId: $memberId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('payoutDate: $payoutDate, ')
+          ..write('method: $method, ')
+          ..write('reference: $reference, ')
+          ..write('note: $note, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('recordedBy: $recordedBy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3779,6 +4902,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ContributionPeriodsTable(this);
   late final $ObligationsTable obligations = $ObligationsTable(this);
   late final $PaymentEntriesTable paymentEntries = $PaymentEntriesTable(this);
+  late final $PayoutAssignmentsTable payoutAssignments =
+      $PayoutAssignmentsTable(this);
+  late final $PayoutsTable payouts = $PayoutsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3790,6 +4916,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     contributionPeriods,
     obligations,
     paymentEntries,
+    payoutAssignments,
+    payouts,
   ];
 }
 
@@ -3941,6 +5069,49 @@ final class $$EqubGroupsTableReferences
     ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_paymentEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PayoutAssignmentsTable, List<PayoutAssignment>>
+  _payoutAssignmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.payoutAssignments,
+        aliasName: $_aliasNameGenerator(
+          db.equbGroups.id,
+          db.payoutAssignments.groupId,
+        ),
+      );
+
+  $$PayoutAssignmentsTableProcessedTableManager get payoutAssignmentsRefs {
+    final manager = $$PayoutAssignmentsTableTableManager(
+      $_db,
+      $_db.payoutAssignments,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _payoutAssignmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PayoutsTable, List<Payout>> _payoutsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.payouts,
+    aliasName: $_aliasNameGenerator(db.equbGroups.id, db.payouts.groupId),
+  );
+
+  $$PayoutsTableProcessedTableManager get payoutsRefs {
+    final manager = $$PayoutsTableTableManager(
+      $_db,
+      $_db.payouts,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_payoutsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -4169,6 +5340,56 @@ class $$EqubGroupsTableFilterComposer
           }) => $$PaymentEntriesTableFilterComposer(
             $db: $db,
             $table: $db.paymentEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutAssignmentsRefs(
+    Expression<bool> Function($$PayoutAssignmentsTableFilterComposer f) f,
+  ) {
+    final $$PayoutAssignmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payoutAssignments,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutAssignmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.payoutAssignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutsRefs(
+    Expression<bool> Function($$PayoutsTableFilterComposer f) f,
+  ) {
+    final $$PayoutsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableFilterComposer(
+            $db: $db,
+            $table: $db.payouts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4493,6 +5714,57 @@ class $$EqubGroupsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> payoutAssignmentsRefs<T extends Object>(
+    Expression<T> Function($$PayoutAssignmentsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutAssignmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.payoutAssignments,
+          getReferencedColumn: (t) => t.groupId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PayoutAssignmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.payoutAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> payoutsRefs<T extends Object>(
+    Expression<T> Function($$PayoutsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.payouts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EqubGroupsTableTableManager
@@ -4514,6 +5786,8 @@ class $$EqubGroupsTableTableManager
             bool contributionPeriodsRefs,
             bool obligationsRefs,
             bool paymentEntriesRefs,
+            bool payoutAssignmentsRefs,
+            bool payoutsRefs,
           })
         > {
   $$EqubGroupsTableTableManager(_$AppDatabase db, $EqubGroupsTable table)
@@ -4630,6 +5904,8 @@ class $$EqubGroupsTableTableManager
                 contributionPeriodsRefs = false,
                 obligationsRefs = false,
                 paymentEntriesRefs = false,
+                payoutAssignmentsRefs = false,
+                payoutsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4639,6 +5915,8 @@ class $$EqubGroupsTableTableManager
                     if (contributionPeriodsRefs) db.contributionPeriods,
                     if (obligationsRefs) db.obligations,
                     if (paymentEntriesRefs) db.paymentEntries,
+                    if (payoutAssignmentsRefs) db.payoutAssignments,
+                    if (payoutsRefs) db.payouts,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4748,6 +6026,48 @@ class $$EqubGroupsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (payoutAssignmentsRefs)
+                        await $_getPrefetchedData<
+                          EqubGroup,
+                          $EqubGroupsTable,
+                          PayoutAssignment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EqubGroupsTableReferences
+                              ._payoutAssignmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EqubGroupsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutAssignmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.groupId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (payoutsRefs)
+                        await $_getPrefetchedData<
+                          EqubGroup,
+                          $EqubGroupsTable,
+                          Payout
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EqubGroupsTableReferences
+                              ._payoutsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EqubGroupsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.groupId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4774,6 +6094,8 @@ typedef $$EqubGroupsTableProcessedTableManager =
         bool contributionPeriodsRefs,
         bool obligationsRefs,
         bool paymentEntriesRefs,
+        bool payoutAssignmentsRefs,
+        bool payoutsRefs,
       })
     >;
 typedef $$AuditEventsTableCreateCompanionBuilder =
@@ -5232,6 +6554,49 @@ final class $$MembershipsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PayoutAssignmentsTable, List<PayoutAssignment>>
+  _payoutAssignmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.payoutAssignments,
+        aliasName: $_aliasNameGenerator(
+          db.memberships.id,
+          db.payoutAssignments.memberId,
+        ),
+      );
+
+  $$PayoutAssignmentsTableProcessedTableManager get payoutAssignmentsRefs {
+    final manager = $$PayoutAssignmentsTableTableManager(
+      $_db,
+      $_db.payoutAssignments,
+    ).filter((f) => f.memberId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _payoutAssignmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PayoutsTable, List<Payout>> _payoutsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.payouts,
+    aliasName: $_aliasNameGenerator(db.memberships.id, db.payouts.memberId),
+  );
+
+  $$PayoutsTableProcessedTableManager get payoutsRefs {
+    final manager = $$PayoutsTableTableManager(
+      $_db,
+      $_db.payouts,
+    ).filter((f) => f.memberId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_payoutsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MembershipsTableFilterComposer
@@ -5340,6 +6705,56 @@ class $$MembershipsTableFilterComposer
           }) => $$ObligationsTableFilterComposer(
             $db: $db,
             $table: $db.obligations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutAssignmentsRefs(
+    Expression<bool> Function($$PayoutAssignmentsTableFilterComposer f) f,
+  ) {
+    final $$PayoutAssignmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payoutAssignments,
+      getReferencedColumn: (t) => t.memberId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutAssignmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.payoutAssignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutsRefs(
+    Expression<bool> Function($$PayoutsTableFilterComposer f) f,
+  ) {
+    final $$PayoutsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.memberId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableFilterComposer(
+            $db: $db,
+            $table: $db.payouts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5529,6 +6944,57 @@ class $$MembershipsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> payoutAssignmentsRefs<T extends Object>(
+    Expression<T> Function($$PayoutAssignmentsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutAssignmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.payoutAssignments,
+          getReferencedColumn: (t) => t.memberId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PayoutAssignmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.payoutAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> payoutsRefs<T extends Object>(
+    Expression<T> Function($$PayoutsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.memberId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.payouts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MembershipsTableTableManager
@@ -5544,7 +7010,12 @@ class $$MembershipsTableTableManager
           $$MembershipsTableUpdateCompanionBuilder,
           (Membership, $$MembershipsTableReferences),
           Membership,
-          PrefetchHooks Function({bool groupId, bool obligationsRefs})
+          PrefetchHooks Function({
+            bool groupId,
+            bool obligationsRefs,
+            bool payoutAssignmentsRefs,
+            bool payoutsRefs,
+          })
         > {
   $$MembershipsTableTableManager(_$AppDatabase db, $MembershipsTable table)
     : super(
@@ -5625,67 +7096,123 @@ class $$MembershipsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({groupId = false, obligationsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (obligationsRefs) db.obligations],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (groupId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.groupId,
-                                referencedTable: $$MembershipsTableReferences
-                                    ._groupIdTable(db),
-                                referencedColumn: $$MembershipsTableReferences
-                                    ._groupIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                groupId = false,
+                obligationsRefs = false,
+                payoutAssignmentsRefs = false,
+                payoutsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (obligationsRefs) db.obligations,
+                    if (payoutAssignmentsRefs) db.payoutAssignments,
+                    if (payoutsRefs) db.payouts,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable:
+                                        $$MembershipsTableReferences
+                                            ._groupIdTable(db),
+                                    referencedColumn:
+                                        $$MembershipsTableReferences
+                                            ._groupIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (obligationsRefs)
+                        await $_getPrefetchedData<
+                          Membership,
+                          $MembershipsTable,
+                          Obligation
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MembershipsTableReferences
+                              ._obligationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MembershipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).obligationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.memberId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (payoutAssignmentsRefs)
+                        await $_getPrefetchedData<
+                          Membership,
+                          $MembershipsTable,
+                          PayoutAssignment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MembershipsTableReferences
+                              ._payoutAssignmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MembershipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutAssignmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.memberId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (payoutsRefs)
+                        await $_getPrefetchedData<
+                          Membership,
+                          $MembershipsTable,
+                          Payout
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MembershipsTableReferences
+                              ._payoutsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MembershipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.memberId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (obligationsRefs)
-                    await $_getPrefetchedData<
-                      Membership,
-                      $MembershipsTable,
-                      Obligation
-                    >(
-                      currentTable: table,
-                      referencedTable: $$MembershipsTableReferences
-                          ._obligationsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$MembershipsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).obligationsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.memberId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -5702,7 +7229,12 @@ typedef $$MembershipsTableProcessedTableManager =
       $$MembershipsTableUpdateCompanionBuilder,
       (Membership, $$MembershipsTableReferences),
       Membership,
-      PrefetchHooks Function({bool groupId, bool obligationsRefs})
+      PrefetchHooks Function({
+        bool groupId,
+        bool obligationsRefs,
+        bool payoutAssignmentsRefs,
+        bool payoutsRefs,
+      })
     >;
 typedef $$ContributionPeriodsTableCreateCompanionBuilder =
     ContributionPeriodsCompanion Function({
@@ -5773,6 +7305,52 @@ final class $$ContributionPeriodsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PayoutAssignmentsTable, List<PayoutAssignment>>
+  _payoutAssignmentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.payoutAssignments,
+        aliasName: $_aliasNameGenerator(
+          db.contributionPeriods.id,
+          db.payoutAssignments.periodId,
+        ),
+      );
+
+  $$PayoutAssignmentsTableProcessedTableManager get payoutAssignmentsRefs {
+    final manager = $$PayoutAssignmentsTableTableManager(
+      $_db,
+      $_db.payoutAssignments,
+    ).filter((f) => f.periodId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _payoutAssignmentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PayoutsTable, List<Payout>> _payoutsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.payouts,
+    aliasName: $_aliasNameGenerator(
+      db.contributionPeriods.id,
+      db.payouts.periodId,
+    ),
+  );
+
+  $$PayoutsTableProcessedTableManager get payoutsRefs {
+    final manager = $$PayoutsTableTableManager(
+      $_db,
+      $_db.payouts,
+    ).filter((f) => f.periodId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_payoutsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ContributionPeriodsTableFilterComposer
@@ -5838,6 +7416,56 @@ class $$ContributionPeriodsTableFilterComposer
           }) => $$ObligationsTableFilterComposer(
             $db: $db,
             $table: $db.obligations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutAssignmentsRefs(
+    Expression<bool> Function($$PayoutAssignmentsTableFilterComposer f) f,
+  ) {
+    final $$PayoutAssignmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payoutAssignments,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutAssignmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.payoutAssignments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> payoutsRefs(
+    Expression<bool> Function($$PayoutsTableFilterComposer f) f,
+  ) {
+    final $$PayoutsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableFilterComposer(
+            $db: $db,
+            $table: $db.payouts,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5963,6 +7591,57 @@ class $$ContributionPeriodsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> payoutAssignmentsRefs<T extends Object>(
+    Expression<T> Function($$PayoutAssignmentsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutAssignmentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.payoutAssignments,
+          getReferencedColumn: (t) => t.periodId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PayoutAssignmentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.payoutAssignments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> payoutsRefs<T extends Object>(
+    Expression<T> Function($$PayoutsTableAnnotationComposer a) f,
+  ) {
+    final $$PayoutsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.payouts,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PayoutsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.payouts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ContributionPeriodsTableTableManager
@@ -5978,7 +7657,12 @@ class $$ContributionPeriodsTableTableManager
           $$ContributionPeriodsTableUpdateCompanionBuilder,
           (ContributionPeriod, $$ContributionPeriodsTableReferences),
           ContributionPeriod,
-          PrefetchHooks Function({bool groupId, bool obligationsRefs})
+          PrefetchHooks Function({
+            bool groupId,
+            bool obligationsRefs,
+            bool payoutAssignmentsRefs,
+            bool payoutsRefs,
+          })
         > {
   $$ContributionPeriodsTableTableManager(
     _$AppDatabase db,
@@ -6035,69 +7719,123 @@ class $$ContributionPeriodsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({groupId = false, obligationsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (obligationsRefs) db.obligations],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (groupId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.groupId,
-                                referencedTable:
-                                    $$ContributionPeriodsTableReferences
-                                        ._groupIdTable(db),
-                                referencedColumn:
-                                    $$ContributionPeriodsTableReferences
-                                        ._groupIdTable(db)
-                                        .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                groupId = false,
+                obligationsRefs = false,
+                payoutAssignmentsRefs = false,
+                payoutsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (obligationsRefs) db.obligations,
+                    if (payoutAssignmentsRefs) db.payoutAssignments,
+                    if (payoutsRefs) db.payouts,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable:
+                                        $$ContributionPeriodsTableReferences
+                                            ._groupIdTable(db),
+                                    referencedColumn:
+                                        $$ContributionPeriodsTableReferences
+                                            ._groupIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (obligationsRefs)
+                        await $_getPrefetchedData<
+                          ContributionPeriod,
+                          $ContributionPeriodsTable,
+                          Obligation
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ContributionPeriodsTableReferences
+                              ._obligationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ContributionPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).obligationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (payoutAssignmentsRefs)
+                        await $_getPrefetchedData<
+                          ContributionPeriod,
+                          $ContributionPeriodsTable,
+                          PayoutAssignment
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ContributionPeriodsTableReferences
+                              ._payoutAssignmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ContributionPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutAssignmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (payoutsRefs)
+                        await $_getPrefetchedData<
+                          ContributionPeriod,
+                          $ContributionPeriodsTable,
+                          Payout
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ContributionPeriodsTableReferences
+                              ._payoutsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ContributionPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).payoutsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (obligationsRefs)
-                    await $_getPrefetchedData<
-                      ContributionPeriod,
-                      $ContributionPeriodsTable,
-                      Obligation
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ContributionPeriodsTableReferences
-                          ._obligationsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ContributionPeriodsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).obligationsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.periodId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -6114,7 +7852,12 @@ typedef $$ContributionPeriodsTableProcessedTableManager =
       $$ContributionPeriodsTableUpdateCompanionBuilder,
       (ContributionPeriod, $$ContributionPeriodsTableReferences),
       ContributionPeriod,
-      PrefetchHooks Function({bool groupId, bool obligationsRefs})
+      PrefetchHooks Function({
+        bool groupId,
+        bool obligationsRefs,
+        bool payoutAssignmentsRefs,
+        bool payoutsRefs,
+      })
     >;
 typedef $$ObligationsTableCreateCompanionBuilder =
     ObligationsCompanion Function({
@@ -7296,6 +9039,1174 @@ typedef $$PaymentEntriesTableProcessedTableManager =
       PaymentEntry,
       PrefetchHooks Function({bool groupId, bool obligationId})
     >;
+typedef $$PayoutAssignmentsTableCreateCompanionBuilder =
+    PayoutAssignmentsCompanion Function({
+      required String groupId,
+      required String periodId,
+      required String memberId,
+      required int sequenceNumber,
+      required DateTime confirmedAt,
+      Value<int> rowid,
+    });
+typedef $$PayoutAssignmentsTableUpdateCompanionBuilder =
+    PayoutAssignmentsCompanion Function({
+      Value<String> groupId,
+      Value<String> periodId,
+      Value<String> memberId,
+      Value<int> sequenceNumber,
+      Value<DateTime> confirmedAt,
+      Value<int> rowid,
+    });
+
+final class $$PayoutAssignmentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PayoutAssignmentsTable,
+          PayoutAssignment
+        > {
+  $$PayoutAssignmentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $EqubGroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.equbGroups.createAlias(
+        $_aliasNameGenerator(db.payoutAssignments.groupId, db.equbGroups.id),
+      );
+
+  $$EqubGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<String>('group_id')!;
+
+    final manager = $$EqubGroupsTableTableManager(
+      $_db,
+      $_db.equbGroups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ContributionPeriodsTable _periodIdTable(_$AppDatabase db) =>
+      db.contributionPeriods.createAlias(
+        $_aliasNameGenerator(
+          db.payoutAssignments.periodId,
+          db.contributionPeriods.id,
+        ),
+      );
+
+  $$ContributionPeriodsTableProcessedTableManager get periodId {
+    final $_column = $_itemColumn<String>('period_id')!;
+
+    final manager = $$ContributionPeriodsTableTableManager(
+      $_db,
+      $_db.contributionPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MembershipsTable _memberIdTable(_$AppDatabase db) =>
+      db.memberships.createAlias(
+        $_aliasNameGenerator(db.payoutAssignments.memberId, db.memberships.id),
+      );
+
+  $$MembershipsTableProcessedTableManager get memberId {
+    final $_column = $_itemColumn<String>('member_id')!;
+
+    final manager = $$MembershipsTableTableManager(
+      $_db,
+      $_db.memberships,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_memberIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PayoutAssignmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $PayoutAssignmentsTable> {
+  $$PayoutAssignmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get confirmedAt =>
+      $composableBuilder(
+        column: $table.confirmedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$EqubGroupsTableFilterComposer get groupId {
+    final $$EqubGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableFilterComposer get periodId {
+    final $$ContributionPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.contributionPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ContributionPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.contributionPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MembershipsTableFilterComposer get memberId {
+    final $$MembershipsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableFilterComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutAssignmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PayoutAssignmentsTable> {
+  $$PayoutAssignmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EqubGroupsTableOrderingComposer get groupId {
+    final $$EqubGroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableOrderingComposer get periodId {
+    final $$ContributionPeriodsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.periodId,
+          referencedTable: $db.contributionPeriods,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContributionPeriodsTableOrderingComposer(
+                $db: $db,
+                $table: $db.contributionPeriods,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$MembershipsTableOrderingComposer get memberId {
+    final $$MembershipsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableOrderingComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutAssignmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PayoutAssignmentsTable> {
+  $$PayoutAssignmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get confirmedAt =>
+      $composableBuilder(
+        column: $table.confirmedAt,
+        builder: (column) => column,
+      );
+
+  $$EqubGroupsTableAnnotationComposer get groupId {
+    final $$EqubGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableAnnotationComposer get periodId {
+    final $$ContributionPeriodsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.periodId,
+          referencedTable: $db.contributionPeriods,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContributionPeriodsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.contributionPeriods,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$MembershipsTableAnnotationComposer get memberId {
+    final $$MembershipsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutAssignmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PayoutAssignmentsTable,
+          PayoutAssignment,
+          $$PayoutAssignmentsTableFilterComposer,
+          $$PayoutAssignmentsTableOrderingComposer,
+          $$PayoutAssignmentsTableAnnotationComposer,
+          $$PayoutAssignmentsTableCreateCompanionBuilder,
+          $$PayoutAssignmentsTableUpdateCompanionBuilder,
+          (PayoutAssignment, $$PayoutAssignmentsTableReferences),
+          PayoutAssignment,
+          PrefetchHooks Function({bool groupId, bool periodId, bool memberId})
+        > {
+  $$PayoutAssignmentsTableTableManager(
+    _$AppDatabase db,
+    $PayoutAssignmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PayoutAssignmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PayoutAssignmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PayoutAssignmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> groupId = const Value.absent(),
+                Value<String> periodId = const Value.absent(),
+                Value<String> memberId = const Value.absent(),
+                Value<int> sequenceNumber = const Value.absent(),
+                Value<DateTime> confirmedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PayoutAssignmentsCompanion(
+                groupId: groupId,
+                periodId: periodId,
+                memberId: memberId,
+                sequenceNumber: sequenceNumber,
+                confirmedAt: confirmedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String groupId,
+                required String periodId,
+                required String memberId,
+                required int sequenceNumber,
+                required DateTime confirmedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PayoutAssignmentsCompanion.insert(
+                groupId: groupId,
+                periodId: periodId,
+                memberId: memberId,
+                sequenceNumber: sequenceNumber,
+                confirmedAt: confirmedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PayoutAssignmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({groupId = false, periodId = false, memberId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._groupIdTable(db),
+                                    referencedColumn:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._groupIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (periodId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.periodId,
+                                    referencedTable:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._periodIdTable(db),
+                                    referencedColumn:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._periodIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (memberId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.memberId,
+                                    referencedTable:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._memberIdTable(db),
+                                    referencedColumn:
+                                        $$PayoutAssignmentsTableReferences
+                                            ._memberIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PayoutAssignmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PayoutAssignmentsTable,
+      PayoutAssignment,
+      $$PayoutAssignmentsTableFilterComposer,
+      $$PayoutAssignmentsTableOrderingComposer,
+      $$PayoutAssignmentsTableAnnotationComposer,
+      $$PayoutAssignmentsTableCreateCompanionBuilder,
+      $$PayoutAssignmentsTableUpdateCompanionBuilder,
+      (PayoutAssignment, $$PayoutAssignmentsTableReferences),
+      PayoutAssignment,
+      PrefetchHooks Function({bool groupId, bool periodId, bool memberId})
+    >;
+typedef $$PayoutsTableCreateCompanionBuilder =
+    PayoutsCompanion Function({
+      required String id,
+      required String groupId,
+      required String periodId,
+      required String memberId,
+      required int amountMinor,
+      required String payoutDate,
+      required String method,
+      Value<String?> reference,
+      Value<String?> note,
+      required String operationId,
+      required DateTime recordedAt,
+      Value<String?> recordedBy,
+      Value<int> rowid,
+    });
+typedef $$PayoutsTableUpdateCompanionBuilder =
+    PayoutsCompanion Function({
+      Value<String> id,
+      Value<String> groupId,
+      Value<String> periodId,
+      Value<String> memberId,
+      Value<int> amountMinor,
+      Value<String> payoutDate,
+      Value<String> method,
+      Value<String?> reference,
+      Value<String?> note,
+      Value<String> operationId,
+      Value<DateTime> recordedAt,
+      Value<String?> recordedBy,
+      Value<int> rowid,
+    });
+
+final class $$PayoutsTableReferences
+    extends BaseReferences<_$AppDatabase, $PayoutsTable, Payout> {
+  $$PayoutsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EqubGroupsTable _groupIdTable(_$AppDatabase db) => db.equbGroups
+      .createAlias($_aliasNameGenerator(db.payouts.groupId, db.equbGroups.id));
+
+  $$EqubGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<String>('group_id')!;
+
+    final manager = $$EqubGroupsTableTableManager(
+      $_db,
+      $_db.equbGroups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ContributionPeriodsTable _periodIdTable(_$AppDatabase db) =>
+      db.contributionPeriods.createAlias(
+        $_aliasNameGenerator(db.payouts.periodId, db.contributionPeriods.id),
+      );
+
+  $$ContributionPeriodsTableProcessedTableManager get periodId {
+    final $_column = $_itemColumn<String>('period_id')!;
+
+    final manager = $$ContributionPeriodsTableTableManager(
+      $_db,
+      $_db.contributionPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MembershipsTable _memberIdTable(_$AppDatabase db) =>
+      db.memberships.createAlias(
+        $_aliasNameGenerator(db.payouts.memberId, db.memberships.id),
+      );
+
+  $$MembershipsTableProcessedTableManager get memberId {
+    final $_column = $_itemColumn<String>('member_id')!;
+
+    final manager = $$MembershipsTableTableManager(
+      $_db,
+      $_db.memberships,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_memberIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PayoutsTableFilterComposer
+    extends Composer<_$AppDatabase, $PayoutsTable> {
+  $$PayoutsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payoutDate => $composableBuilder(
+    column: $table.payoutDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get recordedAt =>
+      $composableBuilder(
+        column: $table.recordedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EqubGroupsTableFilterComposer get groupId {
+    final $$EqubGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableFilterComposer get periodId {
+    final $$ContributionPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.contributionPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ContributionPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.contributionPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MembershipsTableFilterComposer get memberId {
+    final $$MembershipsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableFilterComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PayoutsTable> {
+  $$PayoutsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payoutDate => $composableBuilder(
+    column: $table.payoutDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EqubGroupsTableOrderingComposer get groupId {
+    final $$EqubGroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableOrderingComposer get periodId {
+    final $$ContributionPeriodsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.periodId,
+          referencedTable: $db.contributionPeriods,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContributionPeriodsTableOrderingComposer(
+                $db: $db,
+                $table: $db.contributionPeriods,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$MembershipsTableOrderingComposer get memberId {
+    final $$MembershipsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableOrderingComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PayoutsTable> {
+  $$PayoutsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payoutDate => $composableBuilder(
+    column: $table.payoutDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get recordedAt =>
+      $composableBuilder(
+        column: $table.recordedAt,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => column,
+  );
+
+  $$EqubGroupsTableAnnotationComposer get groupId {
+    final $$EqubGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ContributionPeriodsTableAnnotationComposer get periodId {
+    final $$ContributionPeriodsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.periodId,
+          referencedTable: $db.contributionPeriods,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ContributionPeriodsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.contributionPeriods,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$MembershipsTableAnnotationComposer get memberId {
+    final $$MembershipsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.memberships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MembershipsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.memberships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PayoutsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PayoutsTable,
+          Payout,
+          $$PayoutsTableFilterComposer,
+          $$PayoutsTableOrderingComposer,
+          $$PayoutsTableAnnotationComposer,
+          $$PayoutsTableCreateCompanionBuilder,
+          $$PayoutsTableUpdateCompanionBuilder,
+          (Payout, $$PayoutsTableReferences),
+          Payout,
+          PrefetchHooks Function({bool groupId, bool periodId, bool memberId})
+        > {
+  $$PayoutsTableTableManager(_$AppDatabase db, $PayoutsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PayoutsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PayoutsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PayoutsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> periodId = const Value.absent(),
+                Value<String> memberId = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> payoutDate = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+                Value<String?> recordedBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PayoutsCompanion(
+                id: id,
+                groupId: groupId,
+                periodId: periodId,
+                memberId: memberId,
+                amountMinor: amountMinor,
+                payoutDate: payoutDate,
+                method: method,
+                reference: reference,
+                note: note,
+                operationId: operationId,
+                recordedAt: recordedAt,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String groupId,
+                required String periodId,
+                required String memberId,
+                required int amountMinor,
+                required String payoutDate,
+                required String method,
+                Value<String?> reference = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String operationId,
+                required DateTime recordedAt,
+                Value<String?> recordedBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PayoutsCompanion.insert(
+                id: id,
+                groupId: groupId,
+                periodId: periodId,
+                memberId: memberId,
+                amountMinor: amountMinor,
+                payoutDate: payoutDate,
+                method: method,
+                reference: reference,
+                note: note,
+                operationId: operationId,
+                recordedAt: recordedAt,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PayoutsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({groupId = false, periodId = false, memberId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable: $$PayoutsTableReferences
+                                        ._groupIdTable(db),
+                                    referencedColumn: $$PayoutsTableReferences
+                                        ._groupIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (periodId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.periodId,
+                                    referencedTable: $$PayoutsTableReferences
+                                        ._periodIdTable(db),
+                                    referencedColumn: $$PayoutsTableReferences
+                                        ._periodIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (memberId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.memberId,
+                                    referencedTable: $$PayoutsTableReferences
+                                        ._memberIdTable(db),
+                                    referencedColumn: $$PayoutsTableReferences
+                                        ._memberIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PayoutsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PayoutsTable,
+      Payout,
+      $$PayoutsTableFilterComposer,
+      $$PayoutsTableOrderingComposer,
+      $$PayoutsTableAnnotationComposer,
+      $$PayoutsTableCreateCompanionBuilder,
+      $$PayoutsTableUpdateCompanionBuilder,
+      (Payout, $$PayoutsTableReferences),
+      Payout,
+      PrefetchHooks Function({bool groupId, bool periodId, bool memberId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7312,4 +10223,8 @@ class $AppDatabaseManager {
       $$ObligationsTableTableManager(_db, _db.obligations);
   $$PaymentEntriesTableTableManager get paymentEntries =>
       $$PaymentEntriesTableTableManager(_db, _db.paymentEntries);
+  $$PayoutAssignmentsTableTableManager get payoutAssignments =>
+      $$PayoutAssignmentsTableTableManager(_db, _db.payoutAssignments);
+  $$PayoutsTableTableManager get payouts =>
+      $$PayoutsTableTableManager(_db, _db.payouts);
 }
