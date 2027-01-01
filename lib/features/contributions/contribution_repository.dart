@@ -40,24 +40,48 @@ class RecordPaymentInput {
   final String? recordedBy;
 }
 
+class ReversePaymentInput {
+  const ReversePaymentInput({
+    required this.reason,
+    required this.operationId,
+    this.recordedBy,
+  });
+
+  final String reason;
+  final String operationId;
+  final String? recordedBy;
+}
+
+class PaymentHistoryEntry {
+  const PaymentHistoryEntry({required this.payment, this.reversal});
+
+  final PaymentEntry payment;
+  final PaymentReversal? reversal;
+}
+
 class ObligationSummary {
   const ObligationSummary({
     required this.obligation,
     required this.member,
-    required this.payments,
+    required this.paymentHistory,
     required this.paidAmountMinor,
     required this.remainingAmountMinor,
     required this.status,
     required this.isOverdue,
+    required this.canReversePayments,
   });
 
   final Obligation obligation;
   final Membership member;
-  final List<PaymentEntry> payments;
+  final List<PaymentHistoryEntry> paymentHistory;
   final int paidAmountMinor;
   final int remainingAmountMinor;
   final String status;
   final bool isOverdue;
+  final bool canReversePayments;
+
+  List<PaymentEntry> get payments =>
+      paymentHistory.map((entry) => entry.payment).toList(growable: false);
 }
 
 class ContributionRepository {
@@ -216,6 +240,14 @@ class ContributionRepository {
     final group = await (_database.select(
       _database.equbGroups,
     )..where((item) => item.id.equals(groupId))).getSingle();
+    final periodHasPayout =
+        await (_database.select(_database.payouts)..where(
+              (payout) =>
+                  payout.groupId.equals(groupId) &
+                  payout.periodId.equals(periodId),
+            ))
+            .getSingleOrNull() !=
+        null;
     final summaries = <ObligationSummary>[];
     for (final row in joined) {
       final obligation = row.readTable(_database.obligations);
@@ -225,10 +257,25 @@ class ContributionRepository {
                 ..where((payment) => payment.obligationId.equals(obligation.id))
                 ..orderBy([(payment) => OrderingTerm.asc(payment.recordedAt)]))
               .get();
-      final paid = payments.fold<int>(
-        0,
-        (total, payment) => total + payment.amountMinor,
-      );
+      final reversals = payments.isEmpty
+          ? <PaymentReversal>[]
+          : await (_database.select(_database.paymentReversals)..where(
+                  (reversal) => reversal.paymentEntryId.isIn(
+                    payments.map((payment) => payment.id),
+                  ),
+                ))
+                .get();
+      final reversalsByPaymentId = {
+        for (final reversal in reversals) reversal.paymentEntryId: reversal,
+      };
+      final history = [
+        for (final payment in payments)
+          PaymentHistoryEntry(
+            payment: payment,
+            reversal: reversalsByPaymentId[payment.id],
+          ),
+      ];
+      final paid = await _effectivePaidAmount(groupId, obligation.id);
       final remaining = obligation.expectedAmountMinor - paid;
       final status = paid == 0
           ? 'pending'
@@ -239,7 +286,7 @@ class ContributionRepository {
         ObligationSummary(
           obligation: obligation,
           member: member,
-          payments: payments,
+          paymentHistory: history,
           paidAmountMinor: paid,
           remainingAmountMinor: remaining,
           status: status,
@@ -249,6 +296,7 @@ class ContributionRepository {
             paidAmountMinor: paid,
             timeZone: group.timeZone,
           ),
+          canReversePayments: group.status != 'completed' && !periodHasPayout,
         ),
       );
     }
@@ -297,11 +345,7 @@ class ContributionRepository {
       if (obligation == null) {
         throw const ContributionValidationException('Obligation not found.');
       }
-      final paidCount = _database.paymentEntries.amountMinor.sum();
-      final paidQuery = _database.selectOnly(_database.paymentEntries)
-        ..addColumns([paidCount])
-        ..where(_database.paymentEntries.obligationId.equals(obligationId));
-      final paid = (await paidQuery.getSingle()).read(paidCount) ?? 0;
+      final paid = await _effectivePaidAmount(groupId, obligationId);
       final remaining = obligation.expectedAmountMinor - paid;
       if (input.amountMinor > remaining) {
         throw const ContributionValidationException(
@@ -363,6 +407,141 @@ class ContributionRepository {
           );
       return payment;
     });
+  }
+
+  Future<PaymentReversal> reversePayment(
+    String groupId,
+    String paymentEntryId,
+    ReversePaymentInput input,
+  ) async {
+    final reason = input.reason.trim();
+    if (reason.isEmpty) {
+      throw const ContributionValidationException(
+        'A reason is required to reverse a payment.',
+      );
+    }
+    if (input.operationId.trim().isEmpty) {
+      throw const ContributionValidationException(
+        'An operation ID is required.',
+      );
+    }
+    final id = _uuid.v4();
+    final now = DateTime.now().toUtc();
+
+    return _database.transaction(() async {
+      final group = await (_database.select(
+        _database.equbGroups,
+      )..where((item) => item.id.equals(groupId))).getSingleOrNull();
+      if (group == null) {
+        throw const ContributionValidationException('Group not found.');
+      }
+      if (group.status == 'completed') {
+        throw const ContributionValidationException(
+          'Payments cannot be reversed in a completed group.',
+        );
+      }
+      final payment =
+          await (_database.select(_database.paymentEntries)..where(
+                (item) =>
+                    item.groupId.equals(groupId) &
+                    item.id.equals(paymentEntryId),
+              ))
+              .getSingleOrNull();
+      if (payment == null) {
+        throw const ContributionValidationException('Payment not found.');
+      }
+      final obligation =
+          await (_database.select(_database.obligations)..where(
+                (item) =>
+                    item.groupId.equals(groupId) &
+                    item.id.equals(payment.obligationId),
+              ))
+              .getSingleOrNull();
+      if (obligation == null) {
+        throw const ContributionValidationException('Obligation not found.');
+      }
+      final payout =
+          await (_database.select(_database.payouts)..where(
+                (item) =>
+                    item.groupId.equals(groupId) &
+                    item.periodId.equals(obligation.periodId),
+              ))
+              .getSingleOrNull();
+      if (payout != null) {
+        throw const ContributionValidationException(
+          'Payments cannot be reversed after the period has been paid out.',
+        );
+      }
+      final existingReversal =
+          await (_database.select(_database.paymentReversals)
+                ..where((item) => item.paymentEntryId.equals(paymentEntryId)))
+              .getSingleOrNull();
+      if (existingReversal != null) {
+        throw const ContributionValidationException(
+          'This payment has already been reversed.',
+        );
+      }
+
+      await _database
+          .into(_database.paymentReversals)
+          .insert(
+            PaymentReversalsCompanion.insert(
+              id: id,
+              groupId: groupId,
+              paymentEntryId: paymentEntryId,
+              reason: reason,
+              operationId: input.operationId,
+              recordedAt: now,
+              recordedBy: Value(_optionalText(input.recordedBy)),
+            ),
+          );
+      final reversal = await (_database.select(
+        _database.paymentReversals,
+      )..where((item) => item.id.equals(id))).getSingle();
+      await _database
+          .into(_database.auditEvents)
+          .insert(
+            AuditEventsCompanion.insert(
+              id: _uuid.v4(),
+              groupId: groupId,
+              actionType: 'contribution_payment_reversed',
+              entityType: 'payment_reversal',
+              entityId: id,
+              payload: jsonEncode({
+                'paymentEntryId': paymentEntryId,
+                'obligationId': obligation.id,
+                'amountMinor': payment.amountMinor,
+                'reason': reason,
+                'operationId': input.operationId,
+              }),
+              operationId: input.operationId,
+              createdAt: now,
+            ),
+          );
+      return reversal;
+    });
+  }
+
+  Future<int> _effectivePaidAmount(String groupId, String obligationId) async {
+    final row = await _database
+        .customSelect(
+          '''
+          SELECT COALESCE(
+            (
+              SELECT paid_amount_minor
+              FROM effective_payment_totals
+              WHERE group_id = ? AND obligation_id = ?
+            ),
+            0
+          ) AS paid_amount_minor
+          ''',
+          variables: [
+            Variable.withString(groupId),
+            Variable.withString(obligationId),
+          ],
+        )
+        .getSingle();
+    return row.read<int>('paid_amount_minor');
   }
 
   void _validatePayment(RecordPaymentInput input) {

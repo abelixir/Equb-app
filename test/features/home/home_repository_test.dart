@@ -122,4 +122,62 @@ void main() {
       await subscription.cancel();
     },
   );
+
+  test('reversed payments restore due totals and appear in activity', () async {
+    final today = currentDateInTimeZone('Africa/Addis_Ababa');
+    final dueDate = today.subtract(const Duration(days: 1));
+    final group = await groupRepository.createGroup(
+      CreateGroupInput(
+        name: 'Reversal Dashboard Group',
+        contributionAmountMinor: 12250,
+        contributionFrequency: 'monthly',
+        customIntervalDays: null,
+        rotationMethod: 'manual',
+        memberLimit: 2,
+        startDate: dueDate,
+        firstDueDate: dueDate,
+      ),
+    );
+    for (var index = 0; index < 2; index++) {
+      await memberRepository.createMember(
+        group.id,
+        SaveMemberInput(
+          fullName: 'Reversal Member $index',
+          phone: '091234581$index',
+          joinedDate: DateTime.now(),
+        ),
+      );
+    }
+    await contributionRepository.activateGroup(group.id);
+    final obligation =
+        (await database.select(database.obligations).get()).first;
+    final payment = await contributionRepository.recordPayment(
+      group.id,
+      obligation.id,
+      RecordPaymentInput(
+        amountMinor: 10000,
+        paymentDate: currentDateInTimeZone('Africa/Addis_Ababa'),
+        method: 'cash',
+        operationId: 'home-reversal-payment',
+      ),
+    );
+
+    final paidDashboard = await homeRepository.getDashboard();
+    expect(paidDashboard.dueAmountsByCurrency, {'ETB': 14500});
+    await contributionRepository.reversePayment(
+      group.id,
+      payment.id,
+      const ReversePaymentInput(
+        reason: 'Wrong receipt',
+        operationId: 'home-reversal',
+      ),
+    );
+    final reversedDashboard = await homeRepository.getDashboard();
+
+    expect(reversedDashboard.dueAmountsByCurrency, {'ETB': 24500});
+    expect(
+      reversedDashboard.recentActivity.first.description,
+      'Reversed a contribution payment · Wrong receipt',
+    );
+  });
 }

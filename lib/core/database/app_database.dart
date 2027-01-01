@@ -193,6 +193,30 @@ class PaymentEntries extends Table {
   ];
 }
 
+class PaymentReversals extends Table {
+  @override
+  String get tableName => 'payment_reversals';
+
+  TextColumn get id => text()();
+  TextColumn get groupId =>
+      text().references(EqubGroups, #id, onDelete: KeyAction.restrict)();
+  TextColumn get paymentEntryId => text().unique().references(
+    PaymentEntries,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get reason => text()();
+  TextColumn get operationId => text().unique()();
+  IntColumn get recordedAt => integer().map(const UtcDateTimeConverter())();
+  TextColumn get recordedBy => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (length(trim(reason)) > 0)'];
+}
+
 class PayoutAssignments extends Table {
   @override
   String get tableName => 'payout_assignments';
@@ -270,6 +294,7 @@ class Payouts extends Table {
     ContributionPeriods,
     Obligations,
     PaymentEntries,
+    PaymentReversals,
     PayoutAssignments,
     Payouts,
   ],
@@ -279,7 +304,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'equb_app'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -288,6 +313,8 @@ class AppDatabase extends _$AppDatabase {
       await _createMembershipPhoneIndex();
       await _createAppendOnlyTriggers();
       await _createPayoutTriggers();
+      await _createEffectivePaymentTotalsView();
+      await _createPaymentReversalTriggers();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -304,6 +331,11 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(payoutAssignments);
         await migrator.createTable(payouts);
         await _createPayoutTriggers();
+      }
+      if (from < 5) {
+        await migrator.createTable(paymentReversals);
+        await _createEffectivePaymentTotalsView();
+        await _createPaymentReversalTriggers();
       }
     },
     beforeOpen: (_) async {
@@ -375,6 +407,36 @@ class AppDatabase extends _$AppDatabase {
       BEFORE DELETE ON payouts
       BEGIN
         SELECT RAISE(ABORT, 'payouts are append-only');
+      END
+    ''');
+  }
+
+  Future<void> _createEffectivePaymentTotalsView() => customStatement('''
+    CREATE VIEW IF NOT EXISTS effective_payment_totals AS
+    SELECT
+      payment.group_id,
+      payment.obligation_id,
+      SUM(payment.amount_minor) AS paid_amount_minor
+    FROM payment_entries AS payment
+    LEFT JOIN payment_reversals AS reversal
+      ON reversal.payment_entry_id = payment.id
+    WHERE reversal.id IS NULL
+    GROUP BY payment.group_id, payment.obligation_id
+  ''');
+
+  Future<void> _createPaymentReversalTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payment_reversals_no_update
+      BEFORE UPDATE ON payment_reversals
+      BEGIN
+        SELECT RAISE(ABORT, 'payment reversals are append-only');
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS payment_reversals_no_delete
+      BEFORE DELETE ON payment_reversals
+      BEGIN
+        SELECT RAISE(ABORT, 'payment reversals are append-only');
       END
     ''');
   }

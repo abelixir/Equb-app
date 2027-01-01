@@ -116,16 +116,15 @@ class HomeRepository {
             INNER JOIN memberships AS member
               ON member.id = obligation.member_id
             LEFT JOIN (
-              SELECT obligation_id, SUM(amount_minor) AS total_paid
-              FROM payment_entries
-              WHERE group_id = ?
-              GROUP BY obligation_id
-            ) AS paid ON paid.obligation_id = obligation.id
+              SELECT group_id, obligation_id, paid_amount_minor AS total_paid
+              FROM effective_payment_totals
+            ) AS paid
+              ON paid.group_id = obligation.group_id
+              AND paid.obligation_id = obligation.id
             WHERE period.group_id = ? AND period.due_date <= ?
             ORDER BY period.sequence_number, member.full_name
             ''',
             variables: [
-              Variable.withString(group.id),
               Variable.withString(group.id),
               Variable.withString(today),
             ],
@@ -235,6 +234,9 @@ class HomeRepository {
         amountLabel == null
             ? 'Recorded a contribution payment'
             : 'Recorded a contribution payment · $amountLabel',
+      'contribution_payment_reversed' =>
+        'Reversed a contribution payment'
+            '${payload['reason'] == null ? '' : ' · ${payload['reason']}'}',
       'payout_rotation_confirmed' => 'Confirmed the payout order',
       'payout_recorded' =>
         amountLabel == null

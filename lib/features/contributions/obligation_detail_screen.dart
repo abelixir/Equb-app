@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/money.dart';
 import '../groups/group_providers.dart';
@@ -52,6 +53,28 @@ class ObligationDetailScreen extends ConsumerWidget {
                 canRecordPayment:
                     groupValue.status == 'active' &&
                     summary.remainingAmountMinor > 0,
+                onReversePayment: (entry, reason) async {
+                  await ref
+                      .read(contributionRepositoryProvider)
+                      .reversePayment(
+                        groupId,
+                        entry.payment.id,
+                        ReversePaymentInput(
+                          reason: reason,
+                          operationId: const Uuid().v4(),
+                        ),
+                      );
+                  ref.invalidate(
+                    obligationDetailsProvider((
+                      groupId,
+                      periodId,
+                      obligationId,
+                    )),
+                  );
+                  ref.invalidate(
+                    obligationsByPeriodProvider((groupId, periodId)),
+                  );
+                },
                 onRecordPayment: () => context.push(
                   '/groups/$groupId/contributions/$periodId/'
                   'obligations/$obligationId/payment',
@@ -70,12 +93,15 @@ class _ObligationDetails extends StatelessWidget {
     required this.summary,
     required this.currencyCode,
     required this.canRecordPayment,
+    required this.onReversePayment,
     required this.onRecordPayment,
   });
 
   final ObligationSummary summary;
   final String currencyCode;
   final bool canRecordPayment;
+  final Future<void> Function(PaymentHistoryEntry entry, String reason)
+  onReversePayment;
   final VoidCallback onRecordPayment;
 
   @override
@@ -115,21 +141,15 @@ class _ObligationDetails extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              if (summary.payments.isEmpty)
+              if (summary.paymentHistory.isEmpty)
                 const Text('No payments recorded.')
               else
-                for (final payment in summary.payments)
-                  Card(
-                    child: ListTile(
-                      title: Text(
-                        '$currencyCode ${formatMoney(payment.amountMinor)}',
-                      ),
-                      subtitle: Text(
-                        '${payment.paymentDate} · ${_methodLabel(payment.method)}'
-                        '${payment.reference == null ? '' : ' · ${payment.reference}'}'
-                        '${payment.note == null ? '' : '\n${payment.note}'}',
-                      ),
-                    ),
+                for (final entry in summary.paymentHistory)
+                  _PaymentHistoryCard(
+                    entry: entry,
+                    currencyCode: currencyCode,
+                    canReverse: summary.canReversePayments,
+                    onReverse: onReversePayment,
                   ),
             ],
           ),
@@ -148,6 +168,108 @@ class _ObligationDetails extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+class _PaymentHistoryCard extends StatelessWidget {
+  const _PaymentHistoryCard({
+    required this.entry,
+    required this.currencyCode,
+    required this.canReverse,
+    required this.onReverse,
+  });
+
+  final PaymentHistoryEntry entry;
+  final String currencyCode;
+  final bool canReverse;
+  final Future<void> Function(PaymentHistoryEntry entry, String reason)
+  onReverse;
+
+  @override
+  Widget build(BuildContext context) {
+    final payment = entry.payment;
+    final reversal = entry.reversal;
+    return Card(
+      child: ListTile(
+        title: Text('$currencyCode ${formatMoney(payment.amountMinor)}'),
+        subtitle: Text(
+          '${payment.paymentDate} · ${_methodLabel(payment.method)}'
+          '${payment.reference == null ? '' : ' · ${payment.reference}'}'
+          '${payment.note == null ? '' : '\n${payment.note}'}'
+          '${reversal == null ? '' : '\nReversed · ${reversal.reason}'}',
+        ),
+        trailing: canReverse && reversal == null
+            ? TextButton(
+                onPressed: () => _confirmReverse(context),
+                child: const Text('Reverse'),
+              )
+            : null,
+      ),
+    );
+  }
+
+  Future<void> _confirmReverse(BuildContext context) async {
+    final reasonController = TextEditingController();
+    String? validationError;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Reverse payment?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'This keeps the payment in history but removes it from paid totals.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reasonController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: 'Reason',
+                  errorText: validationError,
+                ),
+                onChanged: (_) {
+                  if (validationError != null) {
+                    setState(() => validationError = null);
+                  }
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = reasonController.text.trim();
+                if (value.isEmpty) {
+                  setState(() => validationError = 'A reason is required.');
+                  return;
+                }
+                Navigator.pop(context, value);
+              },
+              child: const Text('Reverse payment'),
+            ),
+          ],
+        ),
+      ),
+    );
+    reasonController.dispose();
+    if (reason == null || !context.mounted) return;
+    try {
+      await onReverse(entry, reason);
+    } on Exception catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not reverse payment: $error')),
+        );
+      }
+    }
   }
 }
 

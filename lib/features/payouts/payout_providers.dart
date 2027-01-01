@@ -7,8 +7,17 @@ final payoutRepositoryProvider = Provider<PayoutRepository>(
   (ref) => PayoutRepository(ref.watch(appDatabaseProvider)),
 );
 
-final payoutRotationProvider = FutureProvider.autoDispose
-    .family<PayoutRotationSnapshot, String>(
-      (ref, groupId) =>
-          ref.watch(payoutRepositoryProvider).getRotationSnapshot(groupId),
-    );
+final payoutRotationProvider = StreamProvider.autoDispose
+    .family<PayoutRotationSnapshot, String>((ref, groupId) {
+      final database = ref.watch(appDatabaseProvider);
+      final repository = ref.watch(payoutRepositoryProvider);
+
+      // Every change writes an audit event, so this reloads after each one.
+      return database
+          .customSelect(
+            'SELECT COUNT(*) FROM audit_events',
+            readsFrom: {database.auditEvents},
+          )
+          .watch()
+          .asyncMap((_) => repository.getRotationSnapshot(groupId));
+    });

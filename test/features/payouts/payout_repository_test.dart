@@ -301,6 +301,145 @@ void main() {
       );
     },
   );
+
+  test('reversed contribution makes a period ineligible for payout', () async {
+    final setup = await _createActiveGroup(
+      groupRepository,
+      memberRepository,
+      contributionRepository,
+    );
+    final proposal = await payoutRepository.createRotationProposal(
+      setup.group.id,
+    );
+    await payoutRepository.saveRotation(proposal);
+    await _payAllObligations(
+      database,
+      contributionRepository,
+      setup.group.id,
+      setup.periods.first.id,
+    );
+    final firstPeriodObligation =
+        (await (database.select(database.obligations)..where(
+                  (item) =>
+                      item.groupId.equals(setup.group.id) &
+                      item.periodId.equals(setup.periods.first.id),
+                ))
+                .get())
+            .first;
+    final payment =
+        (await (database.select(database.paymentEntries)..where(
+                  (item) => item.obligationId.equals(firstPeriodObligation.id),
+                ))
+                .get())
+            .single;
+    await contributionRepository.reversePayment(
+      setup.group.id,
+      payment.id,
+      const ReversePaymentInput(
+        reason: 'Wrong payment',
+        operationId: 'payout-block-reversal',
+      ),
+    );
+
+    final snapshot = await payoutRepository.getRotationSnapshot(setup.group.id);
+    expect(snapshot.entries.first.fullyPaidCount, 2);
+    expect(snapshot.entries.first.canRecord, isFalse);
+    await expectLater(
+      payoutRepository.recordPayout(
+        setup.group.id,
+        setup.periods.first.id,
+        _payout('reversed-contribution-payout'),
+      ),
+      throwsA(isA<PayoutValidationException>()),
+    );
+  });
+
+  test(
+    'payments cannot be reversed after payout or group completion',
+    () async {
+      final setup = await _createActiveGroup(
+        groupRepository,
+        memberRepository,
+        contributionRepository,
+        memberCount: 2,
+      );
+      final proposal = await payoutRepository.createRotationProposal(
+        setup.group.id,
+      );
+      await payoutRepository.saveRotation(proposal);
+      for (final period in setup.periods) {
+        await _payAllObligations(
+          database,
+          contributionRepository,
+          setup.group.id,
+          period.id,
+        );
+      }
+      final firstPeriodObligation =
+          (await (database.select(database.obligations)..where(
+                    (item) =>
+                        item.groupId.equals(setup.group.id) &
+                        item.periodId.equals(setup.periods.first.id),
+                  ))
+                  .get())
+              .first;
+      final firstPeriodPayment =
+          (await (database.select(database.paymentEntries)..where(
+                    (item) =>
+                        item.obligationId.equals(firstPeriodObligation.id),
+                  ))
+                  .get())
+              .single;
+      await payoutRepository.recordPayout(
+        setup.group.id,
+        setup.periods.first.id,
+        _payout('guard-period-payout'),
+      );
+      await expectLater(
+        contributionRepository.reversePayment(
+          setup.group.id,
+          firstPeriodPayment.id,
+          const ReversePaymentInput(
+            reason: 'After payout',
+            operationId: 'after-payout-reversal',
+          ),
+        ),
+        throwsA(isA<ContributionValidationException>()),
+      );
+
+      await payoutRepository.recordPayout(
+        setup.group.id,
+        setup.periods.last.id,
+        _payout('guard-final-payout'),
+      );
+      final finalPeriodObligation =
+          (await (database.select(database.obligations)..where(
+                    (item) =>
+                        item.groupId.equals(setup.group.id) &
+                        item.periodId.equals(setup.periods.last.id),
+                  ))
+                  .get())
+              .first;
+      final finalPeriodPayment =
+          (await (database.select(database.paymentEntries)..where(
+                    (item) =>
+                        item.obligationId.equals(finalPeriodObligation.id),
+                  ))
+                  .get())
+              .single;
+      await expectLater(
+        contributionRepository.reversePayment(
+          setup.group.id,
+          finalPeriodPayment.id,
+          const ReversePaymentInput(
+            reason: 'After completion',
+            operationId: 'after-completion-reversal',
+          ),
+        ),
+        throwsA(isA<ContributionValidationException>()),
+      );
+    },
+  );
 }
 
 Future<_PayoutSetup> _createActiveGroup(

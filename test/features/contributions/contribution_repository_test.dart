@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:equb_app/core/database/app_database.dart';
 import 'package:equb_app/features/contributions/contribution_repository.dart';
@@ -337,6 +338,279 @@ void main() {
   });
 
   test(
+    'reversal removes a payment from totals and keeps it in history',
+    () async {
+      final setup = await _activeObligation();
+      final payment = await repository.recordPayment(
+        setup.group.id,
+        setup.obligation.id,
+        _payment(amountMinor: 50000, operationId: 'payment-to-reverse'),
+      );
+
+      final reversal = await repository.reversePayment(
+        setup.group.id,
+        payment.id,
+        const ReversePaymentInput(
+          reason: 'Wrong amount',
+          operationId: 'reverse-payment',
+        ),
+      );
+      final summary = (await repository.getObligation(
+        setup.group.id,
+        setup.period.id,
+        setup.obligation.id,
+      ))!;
+
+      expect(reversal.reason, 'Wrong amount');
+      expect(summary.paidAmountMinor, 0);
+      expect(
+        summary.remainingAmountMinor,
+        setup.obligation.expectedAmountMinor,
+      );
+      expect(summary.status, 'pending');
+      expect(summary.paymentHistory, hasLength(1));
+      expect(summary.paymentHistory.single.payment.id, payment.id);
+      expect(summary.paymentHistory.single.reversal!.reason, 'Wrong amount');
+      final events =
+          await (database.select(database.auditEvents)..where(
+                (event) =>
+                    event.actionType.equals('contribution_payment_reversed'),
+              ))
+              .get();
+      expect(events, hasLength(1));
+      expect(
+        (jsonDecode(events.single.payload) as Map<String, dynamic>)['reason'],
+        'Wrong amount',
+      );
+
+      await repository.recordPayment(
+        setup.group.id,
+        setup.obligation.id,
+        _payment(
+          amountMinor: setup.obligation.expectedAmountMinor,
+          operationId: 'replacement-payment',
+        ),
+      );
+      final correctedSummary = await repository.getObligation(
+        setup.group.id,
+        setup.period.id,
+        setup.obligation.id,
+      );
+      expect(
+        correctedSummary!.paidAmountMinor,
+        setup.obligation.expectedAmountMinor,
+      );
+      expect(correctedSummary.paymentHistory, hasLength(2));
+    },
+  );
+
+  test('reversals require a reason and cannot be repeated', () async {
+    final setup = await _activeObligation();
+    final payment = await repository.recordPayment(
+      setup.group.id,
+      setup.obligation.id,
+      _payment(amountMinor: 50000, operationId: 'single-reversal-payment'),
+    );
+    await expectLater(
+      repository.reversePayment(
+        setup.group.id,
+        payment.id,
+        const ReversePaymentInput(reason: '  ', operationId: 'missing-reason'),
+      ),
+      throwsA(isA<ContributionValidationException>()),
+    );
+    await repository.reversePayment(
+      setup.group.id,
+      payment.id,
+      const ReversePaymentInput(
+        reason: 'Duplicate entry',
+        operationId: 'single-reversal',
+      ),
+    );
+    await expectLater(
+      repository.reversePayment(
+        setup.group.id,
+        payment.id,
+        const ReversePaymentInput(
+          reason: 'Duplicate entry',
+          operationId: 'second-reversal',
+        ),
+      ),
+      throwsA(isA<ContributionValidationException>()),
+    );
+  });
+
+  test('payment reversals reject updates and deletes', () async {
+    final setup = await _activeObligation();
+    final payment = await repository.recordPayment(
+      setup.group.id,
+      setup.obligation.id,
+      _payment(amountMinor: 100, operationId: 'immutable-reversal-payment'),
+    );
+    final reversal = await repository.reversePayment(
+      setup.group.id,
+      payment.id,
+      const ReversePaymentInput(
+        reason: 'Correction',
+        operationId: 'immutable-reversal',
+      ),
+    );
+    await expectLater(
+      database.update(database.paymentReversals).replace(reversal),
+      throwsA(isA<Exception>()),
+    );
+    await expectLater(
+      database.delete(database.paymentReversals).go(),
+      throwsA(isA<Exception>()),
+    );
+    expect(
+      await database.select(database.paymentReversals).get(),
+      hasLength(1),
+    );
+  });
+
+  test('reversal payment and operation IDs are unique', () async {
+    final setup = await _activeObligation();
+    final firstPayment = await repository.recordPayment(
+      setup.group.id,
+      setup.obligation.id,
+      _payment(amountMinor: 100, operationId: 'unique-first-payment'),
+    );
+    final secondPayment = await repository.recordPayment(
+      setup.group.id,
+      setup.obligation.id,
+      _payment(amountMinor: 100, operationId: 'unique-second-payment'),
+    );
+    await repository.reversePayment(
+      setup.group.id,
+      firstPayment.id,
+      const ReversePaymentInput(
+        reason: 'Duplicate',
+        operationId: 'unique-reversal-operation',
+      ),
+    );
+
+    await expectLater(
+      database
+          .into(database.paymentReversals)
+          .insert(
+            PaymentReversalsCompanion.insert(
+              id: 'duplicate-operation',
+              groupId: setup.group.id,
+              paymentEntryId: secondPayment.id,
+              reason: 'Duplicate operation',
+              operationId: 'unique-reversal-operation',
+              recordedAt: DateTime.now(),
+            ),
+          ),
+      throwsA(isA<Exception>()),
+    );
+    await expectLater(
+      database
+          .into(database.paymentReversals)
+          .insert(
+            PaymentReversalsCompanion.insert(
+              id: 'duplicate-payment',
+              groupId: setup.group.id,
+              paymentEntryId: firstPayment.id,
+              reason: 'Duplicate payment',
+              operationId: 'another-reversal-operation',
+              recordedAt: DateTime.now(),
+            ),
+          ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('reversal and audit insert roll back together', () async {
+    final setup = await _activeObligation();
+    final payment = await repository.recordPayment(
+      setup.group.id,
+      setup.obligation.id,
+      _payment(amountMinor: 100, operationId: 'atomic-reversal-payment'),
+    );
+    await database.customStatement('''
+      CREATE TRIGGER reject_payment_reversal_audit
+      BEFORE INSERT ON audit_events
+      WHEN NEW.action_type = 'contribution_payment_reversed'
+      BEGIN
+        SELECT RAISE(ABORT, 'reversal audit rejected');
+      END
+    ''');
+
+    await expectLater(
+      repository.reversePayment(
+        setup.group.id,
+        payment.id,
+        const ReversePaymentInput(
+          reason: 'Audit failure',
+          operationId: 'atomic-reversal',
+        ),
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(await database.select(database.paymentReversals).get(), isEmpty);
+    final summary = await repository.getObligation(
+      setup.group.id,
+      setup.period.id,
+      setup.obligation.id,
+    );
+    expect(summary!.paidAmountMinor, 100);
+  });
+
+  test(
+    'version 4 migration preserves existing payments and creates totals view',
+    () async {
+      await database.close();
+      database = AppDatabase(
+        NativeDatabase.memory(
+          setup: (db) {
+            db.execute('CREATE TABLE groups (id TEXT NOT NULL PRIMARY KEY)');
+            db.execute('''
+            CREATE TABLE payment_entries (
+              id TEXT NOT NULL PRIMARY KEY,
+              group_id TEXT NOT NULL,
+              obligation_id TEXT NOT NULL,
+              amount_minor INTEGER NOT NULL
+            )
+          ''');
+            db.execute("INSERT INTO groups (id) VALUES ('v4-group')");
+            db.execute('''
+            INSERT INTO payment_entries
+              (id, group_id, obligation_id, amount_minor)
+            VALUES ('v4-payment', 'v4-group', 'v4-obligation', 1234)
+          ''');
+            db.execute('PRAGMA user_version = 4');
+          },
+        ),
+      );
+
+      expect(database.schemaVersion, 5);
+      final existingPayment = await database
+          .customSelect(
+            'SELECT amount_minor FROM payment_entries WHERE id = ?',
+            variables: [Variable.withString('v4-payment')],
+          )
+          .getSingle();
+      expect(existingPayment.read<int>('amount_minor'), 1234);
+      expect(await database.select(database.paymentReversals).get(), isEmpty);
+      final total = await database
+          .customSelect(
+            '''
+          SELECT paid_amount_minor FROM effective_payment_totals
+          WHERE group_id = ? AND obligation_id = ?
+        ''',
+            variables: [
+              Variable.withString('v4-group'),
+              Variable.withString('v4-obligation'),
+            ],
+          )
+          .getSingle();
+      expect(total.read<int>('paid_amount_minor'), 1234);
+    },
+  );
+
+  test(
     'version 2 migration preserves existing group, members and audits',
     () async {
       await database.close();
@@ -414,7 +688,7 @@ void main() {
         ),
       );
 
-      expect(database.schemaVersion, 4);
+      expect(database.schemaVersion, 5);
       expect(await database.select(database.equbGroups).get(), hasLength(1));
       expect(await database.select(database.memberships).get(), hasLength(1));
       expect(await database.select(database.auditEvents).get(), hasLength(1));
@@ -426,6 +700,7 @@ void main() {
       expect(await database.select(database.paymentEntries).get(), isEmpty);
       expect(await database.select(database.payoutAssignments).get(), isEmpty);
       expect(await database.select(database.payouts).get(), isEmpty);
+      expect(await database.select(database.paymentReversals).get(), isEmpty);
     },
   );
 }

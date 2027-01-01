@@ -3769,6 +3769,491 @@ class PaymentEntriesCompanion extends UpdateCompanion<PaymentEntry> {
   }
 }
 
+class $PaymentReversalsTable extends PaymentReversals
+    with TableInfo<$PaymentReversalsTable, PaymentReversal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PaymentReversalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES "groups" (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _paymentEntryIdMeta = const VerificationMeta(
+    'paymentEntryId',
+  );
+  @override
+  late final GeneratedColumn<String> paymentEntryId = GeneratedColumn<String>(
+    'payment_entry_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES payment_entries (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> recordedAt =
+      GeneratedColumn<int>(
+        'recorded_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($PaymentReversalsTable.$converterrecordedAt);
+  static const VerificationMeta _recordedByMeta = const VerificationMeta(
+    'recordedBy',
+  );
+  @override
+  late final GeneratedColumn<String> recordedBy = GeneratedColumn<String>(
+    'recorded_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    groupId,
+    paymentEntryId,
+    reason,
+    operationId,
+    recordedAt,
+    recordedBy,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'payment_reversals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PaymentReversal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('payment_entry_id')) {
+      context.handle(
+        _paymentEntryIdMeta,
+        paymentEntryId.isAcceptableOrUnknown(
+          data['payment_entry_id']!,
+          _paymentEntryIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paymentEntryIdMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationIdMeta);
+    }
+    if (data.containsKey('recorded_by')) {
+      context.handle(
+        _recordedByMeta,
+        recordedBy.isAcceptableOrUnknown(data['recorded_by']!, _recordedByMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PaymentReversal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PaymentReversal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      paymentEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_entry_id'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      )!,
+      recordedAt: $PaymentReversalsTable.$converterrecordedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}recorded_at'],
+        )!,
+      ),
+      recordedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recorded_by'],
+      ),
+    );
+  }
+
+  @override
+  $PaymentReversalsTable createAlias(String alias) {
+    return $PaymentReversalsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterrecordedAt =
+      const UtcDateTimeConverter();
+}
+
+class PaymentReversal extends DataClass implements Insertable<PaymentReversal> {
+  final String id;
+  final String groupId;
+  final String paymentEntryId;
+  final String reason;
+  final String operationId;
+  final DateTime recordedAt;
+  final String? recordedBy;
+  const PaymentReversal({
+    required this.id,
+    required this.groupId,
+    required this.paymentEntryId,
+    required this.reason,
+    required this.operationId,
+    required this.recordedAt,
+    this.recordedBy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['group_id'] = Variable<String>(groupId);
+    map['payment_entry_id'] = Variable<String>(paymentEntryId);
+    map['reason'] = Variable<String>(reason);
+    map['operation_id'] = Variable<String>(operationId);
+    {
+      map['recorded_at'] = Variable<int>(
+        $PaymentReversalsTable.$converterrecordedAt.toSql(recordedAt),
+      );
+    }
+    if (!nullToAbsent || recordedBy != null) {
+      map['recorded_by'] = Variable<String>(recordedBy);
+    }
+    return map;
+  }
+
+  PaymentReversalsCompanion toCompanion(bool nullToAbsent) {
+    return PaymentReversalsCompanion(
+      id: Value(id),
+      groupId: Value(groupId),
+      paymentEntryId: Value(paymentEntryId),
+      reason: Value(reason),
+      operationId: Value(operationId),
+      recordedAt: Value(recordedAt),
+      recordedBy: recordedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recordedBy),
+    );
+  }
+
+  factory PaymentReversal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PaymentReversal(
+      id: serializer.fromJson<String>(json['id']),
+      groupId: serializer.fromJson<String>(json['groupId']),
+      paymentEntryId: serializer.fromJson<String>(json['paymentEntryId']),
+      reason: serializer.fromJson<String>(json['reason']),
+      operationId: serializer.fromJson<String>(json['operationId']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      recordedBy: serializer.fromJson<String?>(json['recordedBy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'groupId': serializer.toJson<String>(groupId),
+      'paymentEntryId': serializer.toJson<String>(paymentEntryId),
+      'reason': serializer.toJson<String>(reason),
+      'operationId': serializer.toJson<String>(operationId),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'recordedBy': serializer.toJson<String?>(recordedBy),
+    };
+  }
+
+  PaymentReversal copyWith({
+    String? id,
+    String? groupId,
+    String? paymentEntryId,
+    String? reason,
+    String? operationId,
+    DateTime? recordedAt,
+    Value<String?> recordedBy = const Value.absent(),
+  }) => PaymentReversal(
+    id: id ?? this.id,
+    groupId: groupId ?? this.groupId,
+    paymentEntryId: paymentEntryId ?? this.paymentEntryId,
+    reason: reason ?? this.reason,
+    operationId: operationId ?? this.operationId,
+    recordedAt: recordedAt ?? this.recordedAt,
+    recordedBy: recordedBy.present ? recordedBy.value : this.recordedBy,
+  );
+  PaymentReversal copyWithCompanion(PaymentReversalsCompanion data) {
+    return PaymentReversal(
+      id: data.id.present ? data.id.value : this.id,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      paymentEntryId: data.paymentEntryId.present
+          ? data.paymentEntryId.value
+          : this.paymentEntryId,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      recordedBy: data.recordedBy.present
+          ? data.recordedBy.value
+          : this.recordedBy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentReversal(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('paymentEntryId: $paymentEntryId, ')
+          ..write('reason: $reason, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('recordedBy: $recordedBy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    groupId,
+    paymentEntryId,
+    reason,
+    operationId,
+    recordedAt,
+    recordedBy,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PaymentReversal &&
+          other.id == this.id &&
+          other.groupId == this.groupId &&
+          other.paymentEntryId == this.paymentEntryId &&
+          other.reason == this.reason &&
+          other.operationId == this.operationId &&
+          other.recordedAt == this.recordedAt &&
+          other.recordedBy == this.recordedBy);
+}
+
+class PaymentReversalsCompanion extends UpdateCompanion<PaymentReversal> {
+  final Value<String> id;
+  final Value<String> groupId;
+  final Value<String> paymentEntryId;
+  final Value<String> reason;
+  final Value<String> operationId;
+  final Value<DateTime> recordedAt;
+  final Value<String?> recordedBy;
+  final Value<int> rowid;
+  const PaymentReversalsCompanion({
+    this.id = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.paymentEntryId = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.recordedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PaymentReversalsCompanion.insert({
+    required String id,
+    required String groupId,
+    required String paymentEntryId,
+    required String reason,
+    required String operationId,
+    required DateTime recordedAt,
+    this.recordedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       groupId = Value(groupId),
+       paymentEntryId = Value(paymentEntryId),
+       reason = Value(reason),
+       operationId = Value(operationId),
+       recordedAt = Value(recordedAt);
+  static Insertable<PaymentReversal> custom({
+    Expression<String>? id,
+    Expression<String>? groupId,
+    Expression<String>? paymentEntryId,
+    Expression<String>? reason,
+    Expression<String>? operationId,
+    Expression<int>? recordedAt,
+    Expression<String>? recordedBy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (groupId != null) 'group_id': groupId,
+      if (paymentEntryId != null) 'payment_entry_id': paymentEntryId,
+      if (reason != null) 'reason': reason,
+      if (operationId != null) 'operation_id': operationId,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (recordedBy != null) 'recorded_by': recordedBy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PaymentReversalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? groupId,
+    Value<String>? paymentEntryId,
+    Value<String>? reason,
+    Value<String>? operationId,
+    Value<DateTime>? recordedAt,
+    Value<String?>? recordedBy,
+    Value<int>? rowid,
+  }) {
+    return PaymentReversalsCompanion(
+      id: id ?? this.id,
+      groupId: groupId ?? this.groupId,
+      paymentEntryId: paymentEntryId ?? this.paymentEntryId,
+      reason: reason ?? this.reason,
+      operationId: operationId ?? this.operationId,
+      recordedAt: recordedAt ?? this.recordedAt,
+      recordedBy: recordedBy ?? this.recordedBy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (paymentEntryId.present) {
+      map['payment_entry_id'] = Variable<String>(paymentEntryId.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<int>(
+        $PaymentReversalsTable.$converterrecordedAt.toSql(recordedAt.value),
+      );
+    }
+    if (recordedBy.present) {
+      map['recorded_by'] = Variable<String>(recordedBy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PaymentReversalsCompanion(')
+          ..write('id: $id, ')
+          ..write('groupId: $groupId, ')
+          ..write('paymentEntryId: $paymentEntryId, ')
+          ..write('reason: $reason, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('recordedBy: $recordedBy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PayoutAssignmentsTable extends PayoutAssignments
     with TableInfo<$PayoutAssignmentsTable, PayoutAssignment> {
   @override
@@ -4902,6 +5387,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ContributionPeriodsTable(this);
   late final $ObligationsTable obligations = $ObligationsTable(this);
   late final $PaymentEntriesTable paymentEntries = $PaymentEntriesTable(this);
+  late final $PaymentReversalsTable paymentReversals = $PaymentReversalsTable(
+    this,
+  );
   late final $PayoutAssignmentsTable payoutAssignments =
       $PayoutAssignmentsTable(this);
   late final $PayoutsTable payouts = $PayoutsTable(this);
@@ -4916,6 +5404,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     contributionPeriods,
     obligations,
     paymentEntries,
+    paymentReversals,
     payoutAssignments,
     payouts,
   ];
@@ -5069,6 +5558,29 @@ final class $$EqubGroupsTableReferences
     ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_paymentEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PaymentReversalsTable, List<PaymentReversal>>
+  _paymentReversalsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.paymentReversals,
+    aliasName: $_aliasNameGenerator(
+      db.equbGroups.id,
+      db.paymentReversals.groupId,
+    ),
+  );
+
+  $$PaymentReversalsTableProcessedTableManager get paymentReversalsRefs {
+    final manager = $$PaymentReversalsTableTableManager(
+      $_db,
+      $_db.paymentReversals,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _paymentReversalsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5340,6 +5852,31 @@ class $$EqubGroupsTableFilterComposer
           }) => $$PaymentEntriesTableFilterComposer(
             $db: $db,
             $table: $db.paymentEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> paymentReversalsRefs(
+    Expression<bool> Function($$PaymentReversalsTableFilterComposer f) f,
+  ) {
+    final $$PaymentReversalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.paymentReversals,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentReversalsTableFilterComposer(
+            $db: $db,
+            $table: $db.paymentReversals,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5715,6 +6252,31 @@ class $$EqubGroupsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> paymentReversalsRefs<T extends Object>(
+    Expression<T> Function($$PaymentReversalsTableAnnotationComposer a) f,
+  ) {
+    final $$PaymentReversalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.paymentReversals,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentReversalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.paymentReversals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> payoutAssignmentsRefs<T extends Object>(
     Expression<T> Function($$PayoutAssignmentsTableAnnotationComposer a) f,
   ) {
@@ -5786,6 +6348,7 @@ class $$EqubGroupsTableTableManager
             bool contributionPeriodsRefs,
             bool obligationsRefs,
             bool paymentEntriesRefs,
+            bool paymentReversalsRefs,
             bool payoutAssignmentsRefs,
             bool payoutsRefs,
           })
@@ -5904,6 +6467,7 @@ class $$EqubGroupsTableTableManager
                 contributionPeriodsRefs = false,
                 obligationsRefs = false,
                 paymentEntriesRefs = false,
+                paymentReversalsRefs = false,
                 payoutAssignmentsRefs = false,
                 payoutsRefs = false,
               }) {
@@ -5915,6 +6479,7 @@ class $$EqubGroupsTableTableManager
                     if (contributionPeriodsRefs) db.contributionPeriods,
                     if (obligationsRefs) db.obligations,
                     if (paymentEntriesRefs) db.paymentEntries,
+                    if (paymentReversalsRefs) db.paymentReversals,
                     if (payoutAssignmentsRefs) db.payoutAssignments,
                     if (payoutsRefs) db.payouts,
                   ],
@@ -6026,6 +6591,27 @@ class $$EqubGroupsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (paymentReversalsRefs)
+                        await $_getPrefetchedData<
+                          EqubGroup,
+                          $EqubGroupsTable,
+                          PaymentReversal
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EqubGroupsTableReferences
+                              ._paymentReversalsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EqubGroupsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentReversalsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.groupId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (payoutAssignmentsRefs)
                         await $_getPrefetchedData<
                           EqubGroup,
@@ -6094,6 +6680,7 @@ typedef $$EqubGroupsTableProcessedTableManager =
         bool contributionPeriodsRefs,
         bool obligationsRefs,
         bool paymentEntriesRefs,
+        bool paymentReversalsRefs,
         bool payoutAssignmentsRefs,
         bool payoutsRefs,
       })
@@ -8574,6 +9161,29 @@ final class $$PaymentEntriesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$PaymentReversalsTable, List<PaymentReversal>>
+  _paymentReversalsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.paymentReversals,
+    aliasName: $_aliasNameGenerator(
+      db.paymentEntries.id,
+      db.paymentReversals.paymentEntryId,
+    ),
+  );
+
+  $$PaymentReversalsTableProcessedTableManager get paymentReversalsRefs {
+    final manager = $$PaymentReversalsTableTableManager(
+      $_db,
+      $_db.paymentReversals,
+    ).filter((f) => f.paymentEntryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _paymentReversalsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PaymentEntriesTableFilterComposer
@@ -8675,6 +9285,31 @@ class $$PaymentEntriesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> paymentReversalsRefs(
+    Expression<bool> Function($$PaymentReversalsTableFilterComposer f) f,
+  ) {
+    final $$PaymentReversalsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.paymentReversals,
+      getReferencedColumn: (t) => t.paymentEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentReversalsTableFilterComposer(
+            $db: $db,
+            $table: $db.paymentReversals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -8871,6 +9506,31 @@ class $$PaymentEntriesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> paymentReversalsRefs<T extends Object>(
+    Expression<T> Function($$PaymentReversalsTableAnnotationComposer a) f,
+  ) {
+    final $$PaymentReversalsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.paymentReversals,
+      getReferencedColumn: (t) => t.paymentEntryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentReversalsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.paymentReversals,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PaymentEntriesTableTableManager
@@ -8886,7 +9546,11 @@ class $$PaymentEntriesTableTableManager
           $$PaymentEntriesTableUpdateCompanionBuilder,
           (PaymentEntry, $$PaymentEntriesTableReferences),
           PaymentEntry,
-          PrefetchHooks Function({bool groupId, bool obligationId})
+          PrefetchHooks Function({
+            bool groupId,
+            bool obligationId,
+            bool paymentReversalsRefs,
+          })
         > {
   $$PaymentEntriesTableTableManager(
     _$AppDatabase db,
@@ -8965,7 +9629,507 @@ class $$PaymentEntriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({groupId = false, obligationId = false}) {
+          prefetchHooksCallback:
+              ({
+                groupId = false,
+                obligationId = false,
+                paymentReversalsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (paymentReversalsRefs) db.paymentReversals,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable:
+                                        $$PaymentEntriesTableReferences
+                                            ._groupIdTable(db),
+                                    referencedColumn:
+                                        $$PaymentEntriesTableReferences
+                                            ._groupIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (obligationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.obligationId,
+                                    referencedTable:
+                                        $$PaymentEntriesTableReferences
+                                            ._obligationIdTable(db),
+                                    referencedColumn:
+                                        $$PaymentEntriesTableReferences
+                                            ._obligationIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (paymentReversalsRefs)
+                        await $_getPrefetchedData<
+                          PaymentEntry,
+                          $PaymentEntriesTable,
+                          PaymentReversal
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PaymentEntriesTableReferences
+                              ._paymentReversalsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PaymentEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).paymentReversalsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.paymentEntryId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PaymentEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PaymentEntriesTable,
+      PaymentEntry,
+      $$PaymentEntriesTableFilterComposer,
+      $$PaymentEntriesTableOrderingComposer,
+      $$PaymentEntriesTableAnnotationComposer,
+      $$PaymentEntriesTableCreateCompanionBuilder,
+      $$PaymentEntriesTableUpdateCompanionBuilder,
+      (PaymentEntry, $$PaymentEntriesTableReferences),
+      PaymentEntry,
+      PrefetchHooks Function({
+        bool groupId,
+        bool obligationId,
+        bool paymentReversalsRefs,
+      })
+    >;
+typedef $$PaymentReversalsTableCreateCompanionBuilder =
+    PaymentReversalsCompanion Function({
+      required String id,
+      required String groupId,
+      required String paymentEntryId,
+      required String reason,
+      required String operationId,
+      required DateTime recordedAt,
+      Value<String?> recordedBy,
+      Value<int> rowid,
+    });
+typedef $$PaymentReversalsTableUpdateCompanionBuilder =
+    PaymentReversalsCompanion Function({
+      Value<String> id,
+      Value<String> groupId,
+      Value<String> paymentEntryId,
+      Value<String> reason,
+      Value<String> operationId,
+      Value<DateTime> recordedAt,
+      Value<String?> recordedBy,
+      Value<int> rowid,
+    });
+
+final class $$PaymentReversalsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PaymentReversalsTable, PaymentReversal> {
+  $$PaymentReversalsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $EqubGroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.equbGroups.createAlias(
+        $_aliasNameGenerator(db.paymentReversals.groupId, db.equbGroups.id),
+      );
+
+  $$EqubGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<String>('group_id')!;
+
+    final manager = $$EqubGroupsTableTableManager(
+      $_db,
+      $_db.equbGroups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PaymentEntriesTable _paymentEntryIdTable(_$AppDatabase db) =>
+      db.paymentEntries.createAlias(
+        $_aliasNameGenerator(
+          db.paymentReversals.paymentEntryId,
+          db.paymentEntries.id,
+        ),
+      );
+
+  $$PaymentEntriesTableProcessedTableManager get paymentEntryId {
+    final $_column = $_itemColumn<String>('payment_entry_id')!;
+
+    final manager = $$PaymentEntriesTableTableManager(
+      $_db,
+      $_db.paymentEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_paymentEntryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PaymentReversalsTableFilterComposer
+    extends Composer<_$AppDatabase, $PaymentReversalsTable> {
+  $$PaymentReversalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get recordedAt =>
+      $composableBuilder(
+        column: $table.recordedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EqubGroupsTableFilterComposer get groupId {
+    final $$EqubGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentEntriesTableFilterComposer get paymentEntryId {
+    final $$PaymentEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentEntryId,
+      referencedTable: $db.paymentEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.paymentEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentReversalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PaymentReversalsTable> {
+  $$PaymentReversalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EqubGroupsTableOrderingComposer get groupId {
+    final $$EqubGroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentEntriesTableOrderingComposer get paymentEntryId {
+    final $$PaymentEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentEntryId,
+      referencedTable: $db.paymentEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.paymentEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentReversalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PaymentReversalsTable> {
+  $$PaymentReversalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get recordedAt =>
+      $composableBuilder(
+        column: $table.recordedAt,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => column,
+  );
+
+  $$EqubGroupsTableAnnotationComposer get groupId {
+    final $$EqubGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.equbGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EqubGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.equbGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PaymentEntriesTableAnnotationComposer get paymentEntryId {
+    final $$PaymentEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paymentEntryId,
+      referencedTable: $db.paymentEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PaymentEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.paymentEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PaymentReversalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PaymentReversalsTable,
+          PaymentReversal,
+          $$PaymentReversalsTableFilterComposer,
+          $$PaymentReversalsTableOrderingComposer,
+          $$PaymentReversalsTableAnnotationComposer,
+          $$PaymentReversalsTableCreateCompanionBuilder,
+          $$PaymentReversalsTableUpdateCompanionBuilder,
+          (PaymentReversal, $$PaymentReversalsTableReferences),
+          PaymentReversal,
+          PrefetchHooks Function({bool groupId, bool paymentEntryId})
+        > {
+  $$PaymentReversalsTableTableManager(
+    _$AppDatabase db,
+    $PaymentReversalsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PaymentReversalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PaymentReversalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PaymentReversalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> groupId = const Value.absent(),
+                Value<String> paymentEntryId = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+                Value<String?> recordedBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentReversalsCompanion(
+                id: id,
+                groupId: groupId,
+                paymentEntryId: paymentEntryId,
+                reason: reason,
+                operationId: operationId,
+                recordedAt: recordedAt,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String groupId,
+                required String paymentEntryId,
+                required String reason,
+                required String operationId,
+                required DateTime recordedAt,
+                Value<String?> recordedBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PaymentReversalsCompanion.insert(
+                id: id,
+                groupId: groupId,
+                paymentEntryId: paymentEntryId,
+                reason: reason,
+                operationId: operationId,
+                recordedAt: recordedAt,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PaymentReversalsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({groupId = false, paymentEntryId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -8990,25 +10154,27 @@ class $$PaymentEntriesTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.groupId,
-                                referencedTable: $$PaymentEntriesTableReferences
-                                    ._groupIdTable(db),
+                                referencedTable:
+                                    $$PaymentReversalsTableReferences
+                                        ._groupIdTable(db),
                                 referencedColumn:
-                                    $$PaymentEntriesTableReferences
+                                    $$PaymentReversalsTableReferences
                                         ._groupIdTable(db)
                                         .id,
                               )
                               as T;
                     }
-                    if (obligationId) {
+                    if (paymentEntryId) {
                       state =
                           state.withJoin(
                                 currentTable: table,
-                                currentColumn: table.obligationId,
-                                referencedTable: $$PaymentEntriesTableReferences
-                                    ._obligationIdTable(db),
+                                currentColumn: table.paymentEntryId,
+                                referencedTable:
+                                    $$PaymentReversalsTableReferences
+                                        ._paymentEntryIdTable(db),
                                 referencedColumn:
-                                    $$PaymentEntriesTableReferences
-                                        ._obligationIdTable(db)
+                                    $$PaymentReversalsTableReferences
+                                        ._paymentEntryIdTable(db)
                                         .id,
                               )
                               as T;
@@ -9025,19 +10191,19 @@ class $$PaymentEntriesTableTableManager
       );
 }
 
-typedef $$PaymentEntriesTableProcessedTableManager =
+typedef $$PaymentReversalsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PaymentEntriesTable,
-      PaymentEntry,
-      $$PaymentEntriesTableFilterComposer,
-      $$PaymentEntriesTableOrderingComposer,
-      $$PaymentEntriesTableAnnotationComposer,
-      $$PaymentEntriesTableCreateCompanionBuilder,
-      $$PaymentEntriesTableUpdateCompanionBuilder,
-      (PaymentEntry, $$PaymentEntriesTableReferences),
-      PaymentEntry,
-      PrefetchHooks Function({bool groupId, bool obligationId})
+      $PaymentReversalsTable,
+      PaymentReversal,
+      $$PaymentReversalsTableFilterComposer,
+      $$PaymentReversalsTableOrderingComposer,
+      $$PaymentReversalsTableAnnotationComposer,
+      $$PaymentReversalsTableCreateCompanionBuilder,
+      $$PaymentReversalsTableUpdateCompanionBuilder,
+      (PaymentReversal, $$PaymentReversalsTableReferences),
+      PaymentReversal,
+      PrefetchHooks Function({bool groupId, bool paymentEntryId})
     >;
 typedef $$PayoutAssignmentsTableCreateCompanionBuilder =
     PayoutAssignmentsCompanion Function({
@@ -10223,6 +11389,8 @@ class $AppDatabaseManager {
       $$ObligationsTableTableManager(_db, _db.obligations);
   $$PaymentEntriesTableTableManager get paymentEntries =>
       $$PaymentEntriesTableTableManager(_db, _db.paymentEntries);
+  $$PaymentReversalsTableTableManager get paymentReversals =>
+      $$PaymentReversalsTableTableManager(_db, _db.paymentReversals);
   $$PayoutAssignmentsTableTableManager get payoutAssignments =>
       $$PayoutAssignmentsTableTableManager(_db, _db.payoutAssignments);
   $$PayoutsTableTableManager get payouts =>

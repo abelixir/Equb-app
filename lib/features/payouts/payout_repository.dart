@@ -464,18 +464,15 @@ class PayoutRepository {
           LEFT JOIN obligations AS obligation
             ON obligation.period_id = period.id
           LEFT JOIN (
-            SELECT obligation_id, SUM(amount_minor) AS total_paid
-            FROM payment_entries
-            WHERE group_id = ?
-            GROUP BY obligation_id
-          ) AS paid ON paid.obligation_id = obligation.id
+            SELECT group_id, obligation_id, paid_amount_minor AS total_paid
+            FROM effective_payment_totals
+          ) AS paid
+            ON paid.group_id = obligation.group_id
+            AND paid.obligation_id = obligation.id
           WHERE period.group_id = ?
           GROUP BY period.id
           ''',
-          variables: [
-            Variable.withString(groupId),
-            Variable.withString(groupId),
-          ],
+          variables: [Variable.withString(groupId)],
         )
         .get();
     return {
